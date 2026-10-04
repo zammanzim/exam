@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ujian • E-Learning Nizam</title>
+    <meta
+      name="description"
+      content="Kisi-kisi + latihan soal ulangan. Pilih kelas, tanpa login."
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/db.js"></script>
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>"
+    />
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-row">
+          <div class="brand">
+            <i class="fa-solid fa-graduation-cap"></i> MASUK
+          </div>
+        </div>
+        <div class="topbar-sub">
+          Web kisi-kisi and quiz made by Nizam or nimi
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="hero">
+        <div class="hero-text">
+          <h1>Masuk <span>Kisi</span></h1>
+          <p>
+            Pilih kelas kamu, isi nama kalo mau, ga diisi juga gapapa. buat nyatet progress aja, sama visitor. 
+          </p>
+        </div>
+      </div>
+
+      <div id="viewResume" style="display: none">
+        <div class="info-card">
+          <i id="resIcon" class="fa-solid fa-user"></i>
+          <h2 id="resName">Halo!</h2>
+          <p class="info-best" id="resClass"></p>
+          <div class="score-btns">
+            <button class="btn gold" id="resGo">
+              MASUK <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <button class="btn ghost" id="resChange">Ganti</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="viewClass">
+        <div class="section-label">
+          <i class="fa-solid fa-users"></i> 1. Pilih Kelas
+        </div>
+        <div class="class-grid" id="classGrid">
+          <div class="pub-empty">Nyiapin daftar kelas…</div>
+        </div>
+      </div>
+
+      <div id="viewName" style="display: none">
+        <div style="margin-bottom: 10px">
+          <button class="btn ghost sm" id="nameBack">
+            <i class="fa-solid fa-arrow-left"></i> Kelas
+          </button>
+        </div>
+        <div class="section-label">
+          <i class="fa-solid fa-signature"></i> 2. Nama (opsional)
+        </div>
+        <div class="adm-card">
+          <div class="field">
+            <label>Nama kamu</label>
+            <input
+              id="nameInput"
+              maxlength="30"
+              placeholder="Someone (opsional)"
+              autocomplete="off"
+            />
+          </div>
+          <p
+            style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px"
+          >
+            Isi nama kalo mau, ga diisi atau pake nama samaran juga gapapa. buat nyatet progress, sama visitor aja. 
+          </p>
+          <div style="display: flex; justify-content: flex-end">
+            <button class="btn gold sm" id="nameGo">
+              MASUK <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="foot">
+        Web kisi-kisi and quiz. Made by Nizam or nimi. <br>
+        &copy 2026 Web Nizam • All Right Reserved
+      </p>
+    </div>
+    <script>
+        const ExamProfile = {
+          KEY: "exam_profile",
+          get() {
+            try {
+              return JSON.parse(localStorage.getItem(ExamProfile.KEY) || "null");
+            } catch (e) {
+              return null;
+            }
+          },
+          set(slug, name) {
+            try {
+              localStorage.setItem(
+                ExamProfile.KEY,
+                JSON.stringify({ slug, name: name || "" }),
+              );
+            } catch (e) {
+              /* abaikan */
+            }
+          },
+          clear() {
+            try {
+              localStorage.removeItem(ExamProfile.KEY);
+            } catch (e) {}
+          },
+          // Catet ke exam_guests (kosong -> someone). Fire-and-forget.
+          async _log(slug) {
+            try {
+              const p = ExamProfile.get() || {};
+              const cls = await ExamDB.resolveClass(slug);
+              await supa.from("exam_guests").insert({
+                name: (p.name || "").trim() || "someone",
+                class_id: cls.id,
+              });
+            } catch (e) {
+              /* abaikan */
+            }
+          },
+        };
+
+      let chosenSlug = "";
+      let chosenName = "";
+
+      function show(id) {
+        ["viewResume", "viewClass", "viewName"].forEach((v) => {
+          document.getElementById(v).style.display =
+            v === id ? "block" : "none";
+        });
+      }
+
+        function masuk() {
+          ExamProfile._log(chosenSlug).finally(() => {
+            location.href = "kisi?id=" + encodeURIComponent(chosenSlug);
+          });
+        }
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        const grid = document.getElementById("classGrid");
+
+        // Profil lama? Tawarin lanjut.
+        const prof = ExamProfile.get();
+        if (prof && prof.slug) {
+          try {
+            const cls = await ExamDB.resolveClass(prof.slug);
+            chosenSlug = cls.slug;
+            document.getElementById("resName").textContent =
+              "Halo" + (prof.name ? ", " + prof.name : "") + "!";
+            document.getElementById("resClass").textContent = cls.name;
+            show("viewResume");
+          } catch (e) {
+            ExamProfile.clear();
+          }
+        }
+
+        document.getElementById("resGo").addEventListener("click", masuk);
+        document.getElementById("resChange").addEventListener("click", () => {
+          ExamProfile.clear();
+          show("viewClass");
+        });
+
+        // Grid kelas.
+        try {
+          const list = await ExamDB.classes();
+          if (!list.length) {
+            grid.innerHTML = `<div class="pub-empty">Belum ada kelas.</div>`;
+          } else {
+            grid.innerHTML = list
+              .map(
+                (c) =>
+                  `<button type="button" class="class-card" data-slug="${ExamDB.esc(c.slug)}">` +
+                  `<i class="fa-solid fa-users"></i><b>${ExamDB.esc(c.name)}</b>` +
+                  `<span>Klik buat lanjut</span></button>`,
+              )
+              .join("");
+            grid.querySelectorAll(".class-card").forEach((b) =>
+              b.addEventListener("click", () => {
+                chosenSlug = b.dataset.slug;
+                show("viewName");
+                setTimeout(
+                  () => document.getElementById("nameInput").focus(),
+                  100,
+                );
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }),
+            );
+          }
+        } catch (e) {
+          grid.innerHTML = `<div class="pub-empty">Gagal nyambung ke database.<br>${ExamDB.esc(e.message || e)}</div>`;
+        }
+
+        const go = () => {
+          const nm = document
+            .getElementById("nameInput")
+            .value.trim()
+            .slice(0, 30);
+          ExamProfile.set(chosenSlug, nm);
+          masuk();
+        };
+        document
+          .getElementById("nameGo")
+          .addEventListener("click", go);
+        document
+          .getElementById("nameBack")
+          .addEventListener("click", () => show("viewClass"));
+        document
+          .getElementById("nameInput")
+          .addEventListener("keydown", (e) => {
+            if (e.key === "Enter") go();
+          });
+      });
+    </script>
+  </body>
+</html>
