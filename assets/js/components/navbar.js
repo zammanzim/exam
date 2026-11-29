@@ -3,12 +3,12 @@
 // Zero DOM Layout Reads & Zero Paint inside rAF Hold-Scrub Loop!
 // ==========================================================================
 
-import { logoutAdminSession } from "../core/api.js";
-import { h, ic, mount } from "../core/dom.js";
-import { pageUrl } from "../core/env.js";
-import { navigate, navigateUrl } from "../core/router.js";
-import { StudentSession } from "../core/storage.js";
-import { closeModal, notify, openModal } from "./dialog.js";
+import { logoutAdminSession } from "../core/api.js?cb=70";
+import { h, ic, mount } from "../core/dom.js?cb=70";
+import { ENV, pageUrl } from "../core/env.js?cb=70";
+import { navigate, navigateUrl } from "../core/router.js?cb=70";
+import { PageCache, StudentSession } from "../core/storage.js?cb=70";
+import { closeModal, notify, openModal } from "./dialog.js?cb=70";
 
 let currentShellOpts = {
   activePage: "home",
@@ -889,40 +889,77 @@ export function promptIdentityOnce() {
   });
 }
 
-// ---------- POLLING VERSION.JSON ----------
-let initialVer = null;
+// ---------- POLLING VERSION.JSON & AUTO CACHE-BUST ----------
 let updatePromptShown = false;
 
+function hardReloadWithBust(targetVer) {
+  PageCache.bust();
+  try {
+    sessionStorage.setItem("exam_reloaded_ver", String(targetVer));
+  } catch {
+    /* ignore */
+  }
+  const base = location.pathname.replace(/index\.html$/i, "") || "/";
+  const hash = location.hash || "#/";
+  location.replace(`${base}?_cb=${encodeURIComponent(targetVer)}${hash}`);
+}
+
 function startVersionPoller() {
+  let bootCheck = true;
+
   const checkVersion = async () => {
     if (updatePromptShown || document.visibilityState === "hidden") return;
     try {
       const res = await fetch(`/version.json?_=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
-      if (initialVer === null) {
-        initialVer = data.v;
-        return;
+      const remoteVer = Number(data && data.v);
+      if (!Number.isFinite(remoteVer)) return;
+
+      if (remoteVer !== ENV.APP_VERSION) {
+        let alreadyTried = "";
+        try {
+          alreadyTried = sessionStorage.getItem("exam_reloaded_ver") || "";
+        } catch {
+          /* ignore */
+        }
+
+        // Jika saat pertama buka tab ternyata HTML/JS lokal masih versi cache lama, langsung auto-refresh pakai ?_cb= baru!
+        if (bootCheck && alreadyTried !== String(remoteVer)) {
+          bootCheck = false;
+          hardReloadWithBust(remoteVer);
+          return;
+        }
+
+        if (!updatePromptShown && alreadyTried !== String(remoteVer)) {
+          updatePromptShown = true;
+          openModal({
+            title: "Pembaruan Tersedia",
+            content: "Versi terbaru halaman ujian sudah tayang. Muat ulang sekarang agar data & tampilan langsung terbarui.",
+            actions: [
+              {
+                label: "Muat Ulang Sekarang",
+                variant: "btn-gold",
+                icon: "fa-solid fa-rotate",
+                onClick: () => hardReloadWithBust(remoteVer),
+              },
+            ],
+          });
+        }
       }
-      if (data.v !== initialVer && !updatePromptShown) {
-        updatePromptShown = true;
-        openModal({
-          title: "Pembaruan Tersedia",
-          content: "Versi terbaru halaman ujian sudah tayang. Muat ulang sekarang agar data & tampilan tetap sinkron.",
-          actions: [
-            {
-              label: "Muat Ulang Sekarang",
-              variant: "btn-gold",
-              icon: "fa-solid fa-rotate",
-              onClick: () => location.reload(),
-            },
-          ],
-        });
-      }
+      bootCheck = false;
     } catch {
-      /* offline */
+      bootCheck = false;
     }
   };
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      PageCache.bust();
+      checkVersion();
+    }
+  });
+
   checkVersion();
-  setInterval(checkVersion, 60_000);
+  setInterval(checkVersion, 45_000);
 }

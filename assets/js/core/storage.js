@@ -2,7 +2,7 @@
 // STORAGE — Sesi Siswa/Super Admin, Token Persisten, Quiz & Cross-Page Cache
 // ==========================================================================
 
-import { ENV } from "./env.js";
+import { ENV } from "./env.js?cb=70";
 
 function readJSON(store, key) {
   try {
@@ -253,12 +253,23 @@ export const ScorePrefs = {
   },
 };
 
-// ---------- 5. CROSS-PAGE SESSION CACHE (SWR) ----------
+// ---------- 5. CROSS-PAGE IN-MEMORY CACHE (SWR — selalu segar saat F5 / pindah tab) ----------
 const CACHE_PREFIX = "elearniz_cache_";
+const memCache = new Map();
+
+// Bersihkan sisa cache sessionStorage versi lama agar tidak pernah menahan data usang
+try {
+  for (let i = sessionStorage.length - 1; i >= 0; i--) {
+    const k = sessionStorage.key(i);
+    if (k && k.startsWith(CACHE_PREFIX)) sessionStorage.removeItem(k);
+  }
+} catch {
+  /* ignore */
+}
 
 export const PageCache = {
   read(key, ttlMs = ENV.CACHE_TTL_MS) {
-    const entry = readJSON(sessionStorage, CACHE_PREFIX + key);
+    const entry = memCache.get(key);
     if (!entry || !entry.ts || !("payload" in entry)) return null;
     return {
       payload: entry.payload,
@@ -267,20 +278,17 @@ export const PageCache = {
   },
 
   write(key, payload) {
-    writeJSON(sessionStorage, CACHE_PREFIX + key, { ts: Date.now(), payload });
+    memCache.set(key, { ts: Date.now(), payload });
     return payload;
   },
 
   bust(prefix = "") {
-    try {
-      for (let i = sessionStorage.length - 1; i >= 0; i--) {
-        const k = sessionStorage.key(i);
-        if (k && k.startsWith(CACHE_PREFIX + prefix)) {
-          sessionStorage.removeItem(k);
-        }
-      }
-    } catch {
-      /* ignore */
+    if (!prefix) {
+      memCache.clear();
+      return;
+    }
+    for (const k of [...memCache.keys()]) {
+      if (k.startsWith(prefix)) memCache.delete(k);
     }
   },
 };

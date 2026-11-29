@@ -2,18 +2,18 @@
 // VIEW: STUDIO ADMIN — Otomatis Terbuka untuk Akun Super Admin (Tanpa PIN Gate!)
 // ==========================================================================
 
-import { renderAppShell } from "../components/navbar.js";
-import { getActiveClasses, getClassBundle } from "../core/api.js";
-import { h, ic, mount, renderSkeletons } from "../core/dom.js";
-import { ENV, pageUrl } from "../core/env.js";
-import { StudentSession } from "../core/storage.js";
+import { renderAppShell } from "../components/navbar.js?cb=70";
+import { getActiveClasses, getClassBundle } from "../core/api.js?cb=70";
+import { h, ic, mount, renderSkeletons } from "../core/dom.js?cb=70";
+import { ENV, pageUrl } from "../core/env.js?cb=70";
+import { StudentSession } from "../core/storage.js?cb=70";
 import {
   mountGuruPanel,
   mountJadwalPanel,
   mountKisiPanel,
   mountMonitorPanel,
   mountSoalPanel,
-} from "./admin-panels.js";
+} from "./admin-panels.js?cb=70";
 
 export async function mountAdminView({ root, signal }) {
   let stopMonitor = null;
