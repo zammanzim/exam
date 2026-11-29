@@ -2,8 +2,8 @@
 // VIEW: QUIZ ARENA — Hub Mapel, Runner Ujian & Evaluasi Soal (SPA)
 // ==========================================================================
 
-import { promptIdentityOnce, renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=72";
-import { getClassBundle, getSubjectQuestions, recordQuizAttempt } from "../core/api.js?cb=72";
+import { promptIdentityOnce, renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=73";
+import { getClassBundle, getSubjectQuestions, recordQuizAttempt } from "../core/api.js?cb=73";
 import {
   h,
   ic,
@@ -13,17 +13,17 @@ import {
   rotateExamDays,
   slugNorm,
   typesetMath,
-} from "../core/dom.js?cb=72";
-import { ENV, pageUrl } from "../core/env.js?cb=72";
-import { syncRouteParams } from "../core/router.js?cb=72";
-import { QuizVault, StudentSession } from "../core/storage.js?cb=72";
+} from "../core/dom.js?cb=73";
+import { ENV, pageUrl } from "../core/env.js?cb=73";
+import { syncRouteParams } from "../core/router.js?cb=73";
+import { QuizVault, StudentSession } from "../core/storage.js?cb=73";
 import {
   getDeviceKey,
   initPageTelemetry,
   logQuizComplete,
   logQuizStart,
   logQuizStep,
-} from "../core/telemetry.js?cb=72";
+} from "../core/telemetry.js?cb=73";
 
 export async function mountQuizView({ root, query, signal }) {
   const savedProf = StudentSession.get();

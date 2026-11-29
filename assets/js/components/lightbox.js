@@ -2,8 +2,8 @@
 // LIGHTBOX & MEDIA — Resolusi URL R2, Galeri Lampiran & PDF/Image Viewer
 // ==========================================================================
 
-import { h, ic, mount } from "../core/dom.js?cb=72";
-import { ENV } from "../core/env.js?cb=72";
+import { h, ic, mount } from "../core/dom.js?cb=73";
+import { ENV } from "../core/env.js?cb=73";
 
 const PDFJS_CDN = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js";
 const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js";
