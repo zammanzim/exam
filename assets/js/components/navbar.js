@@ -3,12 +3,12 @@
 // Zero DOM Layout Reads & Zero Paint inside rAF Hold-Scrub Loop!
 // ==========================================================================
 
-import { logoutAdminSession } from "../core/api.js?cb=72";
-import { h, ic, mount } from "../core/dom.js?cb=72";
-import { ENV, pageUrl } from "../core/env.js?cb=72";
-import { navigate, navigateUrl } from "../core/router.js?cb=72";
-import { PageCache, StudentSession } from "../core/storage.js?cb=72";
-import { closeModal, notify, openModal } from "./dialog.js?cb=72";
+import { logoutAdminSession } from "../core/api.js?cb=73";
+import { h, ic, mount } from "../core/dom.js?cb=73";
+import { ENV, pageUrl } from "../core/env.js?cb=73";
+import { navigate, navigateUrl } from "../core/router.js?cb=73";
+import { PageCache, StudentSession } from "../core/storage.js?cb=73";
+import { closeModal, notify, openModal } from "./dialog.js?cb=73";
 
 let currentShellOpts = {
   activePage: "home",
@@ -608,7 +608,7 @@ function ensureHeaderScaffold(headerHost) {
       "span",
       { class: "brand-text" },
       h("span", { class: "brand-name" }, "e-learniz"),
-      h("span", { class: "brand-sub" }, "Portal Ujian & Kisi-Kisi")
+      h("span", { class: "brand-sub" }, "an exam web created by nimi")
     )
   );
 
