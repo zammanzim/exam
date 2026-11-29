@@ -2,22 +2,22 @@
 // ADMIN PANELS — 5 Modul Kerja Studio Admin (Jadwal, Kisi, Soal, Guru, Live)
 // ==========================================================================
 
-import { notify } from "../components/dialog.js";
+import { notify } from "../components/dialog.js?cb=70";
 import {
   buildRichEditor,
   buildUploadZone,
   removeFileFromR2,
   uploadFileToR2,
-} from "../components/editor.js";
-import { readableFileName } from "../components/lightbox.js";
+} from "../components/editor.js?cb=70";
+import { readableFileName } from "../components/lightbox.js?cb=70";
 import {
   getClassBundle,
   getLiveActivity,
   listAdminQuestions,
   runAdminMutation,
   watchLiveActivity,
-} from "../core/api.js";
-import { h, ic, isNoiseSlot, mount, renderSkeletons, sortKisiBySchedule } from "../core/dom.js";
+} from "../core/api.js?cb=70";
+import { h, ic, isNoiseSlot, mount, renderSkeletons, sortKisiBySchedule } from "../core/dom.js?cb=70";
 
 const DAYS_ALL = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 

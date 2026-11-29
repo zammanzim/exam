@@ -2,8 +2,8 @@
 // VIEW: HOME — Kartu Peserta Aktif & Wizard Pilih Kelas/Akun (SPA)
 // ==========================================================================
 
-import { closeModal, notify, openModal } from "../components/dialog.js";
-import { renderAppShell } from "../components/navbar.js";
+import { closeModal, notify, openModal } from "../components/dialog.js?cb=70";
+import { renderAppShell } from "../components/navbar.js?cb=70";
 import {
   findClass,
   getActiveClasses,
@@ -11,12 +11,12 @@ import {
   loginSuperAdminAccount,
   logoutAdminSession,
   recordGuest,
-} from "../core/api.js";
-import { extractMajorCode, h, ic, mount, renderSkeletons } from "../core/dom.js";
-import { pageUrl } from "../core/env.js";
-import { navigateUrl } from "../core/router.js";
-import { StudentSession } from "../core/storage.js";
-import { initPageTelemetry } from "../core/telemetry.js";
+} from "../core/api.js?cb=70";
+import { extractMajorCode, h, ic, mount, renderSkeletons } from "../core/dom.js?cb=70";
+import { pageUrl } from "../core/env.js?cb=70";
+import { navigateUrl } from "../core/router.js?cb=70";
+import { StudentSession } from "../core/storage.js?cb=70";
+import { initPageTelemetry } from "../core/telemetry.js?cb=70";
 
 function isProtectedAccount(u) {
   if (!u) return false;

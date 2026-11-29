@@ -2,9 +2,9 @@
 // VIEW: KISI-KISI & JADWAL — Card Hub Mata Pelajaran & Halaman Baca Detail
 // ==========================================================================
 
-import { renderMediaAttachments } from "../components/lightbox.js";
-import { promptIdentityOnce, renderAppShell } from "../components/navbar.js";
-import { getClassBundle } from "../core/api.js";
+import { renderMediaAttachments } from "../components/lightbox.js?cb=70";
+import { promptIdentityOnce, renderAppShell } from "../components/navbar.js?cb=70";
+import { getClassBundle } from "../core/api.js?cb=70";
 import {
   cleanRichHTML,
   h,
@@ -15,10 +15,10 @@ import {
   slugNorm,
   sortKisiBySchedule,
   typesetMath,
-} from "../core/dom.js";
-import { ENV, pageUrl } from "../core/env.js";
-import { StudentSession } from "../core/storage.js";
-import { initPageTelemetry } from "../core/telemetry.js";
+} from "../core/dom.js?cb=70";
+import { ENV, pageUrl } from "../core/env.js?cb=70";
+import { StudentSession } from "../core/storage.js?cb=70";
+import { initPageTelemetry } from "../core/telemetry.js?cb=70";
 
 function isSubjectMatch(a, b) {
   if (!a || !b) return false;

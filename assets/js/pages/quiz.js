@@ -2,8 +2,8 @@
 // VIEW: QUIZ ARENA — Hub Mapel, Runner Ujian & Evaluasi Soal (SPA)
 // ==========================================================================
 
-import { promptIdentityOnce, renderAppShell } from "../components/navbar.js";
-import { getClassBundle, getSubjectQuestions, recordQuizAttempt } from "../core/api.js";
+import { promptIdentityOnce, renderAppShell } from "../components/navbar.js?cb=70";
+import { getClassBundle, getSubjectQuestions, recordQuizAttempt } from "../core/api.js?cb=70";
 import {
   h,
   ic,
@@ -13,17 +13,17 @@ import {
   rotateExamDays,
   slugNorm,
   typesetMath,
-} from "../core/dom.js";
-import { ENV, pageUrl } from "../core/env.js";
-import { syncRouteParams } from "../core/router.js";
-import { QuizVault, StudentSession } from "../core/storage.js";
+} from "../core/dom.js?cb=70";
+import { ENV, pageUrl } from "../core/env.js?cb=70";
+import { syncRouteParams } from "../core/router.js?cb=70";
+import { QuizVault, StudentSession } from "../core/storage.js?cb=70";
 import {
   getDeviceKey,
   initPageTelemetry,
   logQuizComplete,
   logQuizStart,
   logQuizStep,
-} from "../core/telemetry.js";
+} from "../core/telemetry.js?cb=70";
 
 export async function mountQuizView({ root, query, signal }) {
   const savedProf = StudentSession.get();
@@ -784,9 +784,8 @@ export async function mountQuizView({ root, query, signal }) {
   }, { signal });
 
   // ---------- INITIAL LOAD ----------
-  try {
-    bundle = await getClassBundle(classParam);
-    if (signal.aborted) return () => stopTimer();
+  const applyQuizBundle = (nextBundle, isInitial = false) => {
+    bundle = nextBundle;
     document.title = `Latihan Soal ${bundle.cls.name} • e-learniz`;
     renderAppShell({ activePage: "quiz", classSlug: bundle.cls.slug, className: bundle.cls.name });
 
@@ -795,14 +794,27 @@ export async function mountQuizView({ root, query, signal }) {
       .filter((s) => counts[s.slug])
       .map((s) => ({ ...s, count: counts[s.slug] }));
 
-    initPageTelemetry("quiz", bundle.cls.slug);
-    promptIdentityOnce();
-
-    if (initialMapelSlug && subjects.some((s) => s.slug.toLowerCase() === initialMapelSlug)) {
-      showBriefingScreen(initialMapelSlug);
-    } else {
+    if (isInitial) {
+      initPageTelemetry("quiz", bundle.cls.slug);
+      promptIdentityOnce();
+      if (initialMapelSlug && subjects.some((s) => s.slug.toLowerCase() === initialMapelSlug)) {
+        showBriefingScreen(initialMapelSlug);
+      } else {
+        showHubScreen();
+      }
+    } else if (screenState === "hub") {
       showHubScreen();
     }
+  };
+
+  try {
+    const initialBundle = await getClassBundle(classParam, {
+      onFresh: (fresh) => {
+        if (!signal.aborted) applyQuizBundle(fresh, false);
+      },
+    });
+    if (signal.aborted) return () => stopTimer();
+    applyQuizBundle(initialBundle, true);
   } catch (err) {
     if (signal.aborted) return () => stopTimer();
     mount(root, h("div", { class: "empty-box" }, "Gagal memuat arena latihan soal.", h("br"), String(err.message || err)));

@@ -3,6 +3,8 @@
 // ==========================================================================
 
 export const ENV = Object.freeze({
+  APP_VERSION: 70,
+
   SUPABASE_URL: "https://vttmwtlqzbbiaromohrp.supabase.co",
   SUPABASE_ANON_KEY:
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0dG13dGxxemJiaWFyb21vaHJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyNjg4NTMsImV4cCI6MjA4MDg0NDg1M30.16SwOEqD5ZNAgk1oWhLrL41Eqw4kkeAKTyHxkSqmpiY",
@@ -14,7 +16,7 @@ export const ENV = Object.freeze({
   DEFAULT_CLASS: "xrpl2",
   KKM: 75,
   DAILY_SWITCH_LIMIT: 2,
-  CACHE_TTL_MS: 3 * 60 * 1000,
+  CACHE_TTL_MS: 15 * 1000,
 
   EXAMS: Object.freeze({
     asts: { code: "ASTS", title: "Asesmen Sumatif Tengah Semester" },
@@ -73,7 +75,7 @@ export const ENV = Object.freeze({
   ]),
 });
 
-import { routeHref } from "./router.js";
+import { routeHref } from "./router.js?cb=70";
 
 // Bangun URL rute SPA (otomatis #/... di Live Server lokal & clean path /... di Cloudflare Pages)
 export function pageUrl(page, params = {}) {
