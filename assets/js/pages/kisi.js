@@ -2,9 +2,9 @@
 // VIEW: KISI-KISI & JADWAL — Card Hub Mata Pelajaran & Halaman Baca Detail
 // ==========================================================================
 
-import { renderMediaAttachments } from "../components/lightbox.js?cb=70";
-import { promptIdentityOnce, renderAppShell } from "../components/navbar.js?cb=70";
-import { getClassBundle } from "../core/api.js?cb=70";
+import { renderMediaAttachments } from "../components/lightbox.js?cb=72";
+import { promptIdentityOnce, renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=72";
+import { getClassBundle } from "../core/api.js?cb=72";
 import {
   cleanRichHTML,
   h,
@@ -15,10 +15,10 @@ import {
   slugNorm,
   sortKisiBySchedule,
   typesetMath,
-} from "../core/dom.js?cb=70";
-import { ENV, pageUrl } from "../core/env.js?cb=70";
-import { StudentSession } from "../core/storage.js?cb=70";
-import { initPageTelemetry } from "../core/telemetry.js?cb=70";
+} from "../core/dom.js?cb=72";
+import { ENV, pageUrl } from "../core/env.js?cb=72";
+import { StudentSession } from "../core/storage.js?cb=72";
+import { initPageTelemetry } from "../core/telemetry.js?cb=72";
 
 function isSubjectMatch(a, b) {
   if (!a || !b) return false;
@@ -213,6 +213,13 @@ export async function mountKisiView({ root, query, signal }) {
                 {
                   class: "btn btn-gold",
                   href: pageUrl("quiz", { id: cls.slug, mapel: quizSlug }),
+                  onClick: (e) => {
+                    const targetQuizUrl = pageUrl("quiz", { id: cls.slug, mapel: quizSlug });
+                    if (!requireLoginForQuiz(targetQuizUrl)) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }
+                  },
                 },
                 ic("fa-solid fa-play"),
                 "Kerjakan Latihan Soal →"

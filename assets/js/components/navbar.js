@@ -3,12 +3,12 @@
 // Zero DOM Layout Reads & Zero Paint inside rAF Hold-Scrub Loop!
 // ==========================================================================
 
-import { logoutAdminSession } from "../core/api.js?cb=70";
-import { h, ic, mount } from "../core/dom.js?cb=70";
-import { ENV, pageUrl } from "../core/env.js?cb=70";
-import { navigate, navigateUrl } from "../core/router.js?cb=70";
-import { PageCache, StudentSession } from "../core/storage.js?cb=70";
-import { closeModal, notify, openModal } from "./dialog.js?cb=70";
+import { logoutAdminSession } from "../core/api.js?cb=72";
+import { h, ic, mount } from "../core/dom.js?cb=72";
+import { ENV, pageUrl } from "../core/env.js?cb=72";
+import { navigate, navigateUrl } from "../core/router.js?cb=72";
+import { PageCache, StudentSession } from "../core/storage.js?cb=72";
+import { closeModal, notify, openModal } from "./dialog.js?cb=72";
 
 let currentShellOpts = {
   activePage: "home",
@@ -852,6 +852,44 @@ function paintFooter() {
       StudentSession.isSuperAdmin() ? h("a", { href: pageUrl("admin") }, "Studio Admin") : null
     )
   );
+}
+
+export function requireLoginForQuiz(nextQuizHref = "") {
+  if (StudentSession.isLoggedIn()) return true;
+
+  const params = { akun: "1" };
+  if (nextQuizHref) params.next = nextQuizHref;
+
+  openModal({
+    title: "Masuk Terlebih Dahulu",
+    content: h(
+      "div",
+      null,
+      h(
+        "p",
+        { style: { fontWeight: "700", color: "var(--navy-950)", marginBottom: "8px" } },
+        "Kamu harus masuk dulu untuk mengerjakan latihan soal."
+      ),
+      h(
+        "p",
+        { style: { fontSize: "0.85rem", color: "var(--ink-500)" } },
+        "Silakan pilih kelas dan akun namamu di halaman Beranda agar progres serta skor latihanmu tercatat."
+      )
+    ),
+    actions: [
+      { label: "Batal", variant: "btn-outline" },
+      {
+        label: "Masuk di Beranda →",
+        variant: "btn-gold",
+        icon: "fa-solid fa-right-to-bracket",
+        onClick: () => {
+          closeModal();
+          navigate("home", params);
+        },
+      },
+    ],
+  });
+  return false;
 }
 
 export function promptIdentityOnce() {

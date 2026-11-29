@@ -2,8 +2,8 @@
 // VIEW: HOME — Kartu Peserta Aktif & Wizard Pilih Kelas/Akun (SPA)
 // ==========================================================================
 
-import { closeModal, notify, openModal } from "../components/dialog.js?cb=70";
-import { renderAppShell } from "../components/navbar.js?cb=70";
+import { closeModal, notify, openModal } from "../components/dialog.js?cb=72";
+import { renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=72";
 import {
   findClass,
   getActiveClasses,
@@ -11,12 +11,12 @@ import {
   loginSuperAdminAccount,
   logoutAdminSession,
   recordGuest,
-} from "../core/api.js?cb=70";
-import { extractMajorCode, h, ic, mount, renderSkeletons } from "../core/dom.js?cb=70";
-import { pageUrl } from "../core/env.js?cb=70";
-import { navigateUrl } from "../core/router.js?cb=70";
-import { StudentSession } from "../core/storage.js?cb=70";
-import { initPageTelemetry } from "../core/telemetry.js?cb=70";
+} from "../core/api.js?cb=72";
+import { extractMajorCode, h, ic, mount, renderSkeletons } from "../core/dom.js?cb=72";
+import { pageUrl } from "../core/env.js?cb=72";
+import { navigateUrl } from "../core/router.js?cb=72";
+import { StudentSession } from "../core/storage.js?cb=72";
+import { initPageTelemetry } from "../core/telemetry.js?cb=72";
 
 function isProtectedAccount(u) {
   if (!u) return false;
@@ -110,7 +110,33 @@ export async function mountHomeView({ root, query, signal }) {
               ),
               h(
                 "a",
-                { class: "pass-tile", href: pageUrl("quiz", { id: cls.slug }) },
+                {
+                  class: "pass-tile",
+                  href: pageUrl("quiz", { id: cls.slug }),
+                  onClick: (e) => {
+                    const targetQuizUrl = pageUrl("quiz", { id: cls.slug });
+                    if (!StudentSession.isLoggedIn()) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      openModal({
+                        title: "Masuk Terlebih Dahulu",
+                        content: "Kamu harus masuk dulu untuk mengerjakan latihan soal.",
+                        actions: [
+                          { label: "Batal", variant: "btn-outline" },
+                          {
+                            label: "Pilih Nama Siswa →",
+                            variant: "btn-gold",
+                            icon: "fa-solid fa-user-plus",
+                            onClick: () => {
+                              closeModal();
+                              renderRosterStep(cls);
+                            },
+                          },
+                        ],
+                      });
+                    }
+                  },
+                },
                 ic("fa-solid fa-pen-ruler"),
                 h("div", null, h("div", null, "Latihan Soal"), h("small", { style: { color: "var(--ink-500)", fontWeight: "500" } }, "Simulasi & skor"))
               ),
@@ -344,19 +370,21 @@ export async function mountHomeView({ root, query, signal }) {
           ),
           searchWrap,
           listArea,
-          h(
-            "div",
-            { style: { display: "flex", justifyContent: "flex-end", marginTop: "16px", paddingTop: "12px", borderTop: "1px solid var(--border-soft)" } },
-            h(
-              "button",
-              {
-                type: "button",
-                class: "btn btn-sm btn-subtle",
-                onClick: () => enterPortal(cls, ""),
-              },
-              "Lewati, Masuk sebagai Tamu →"
-            )
-          )
+          !wantAccountStep
+            ? h(
+                "div",
+                { style: { display: "flex", justifyContent: "flex-end", marginTop: "16px", paddingTop: "12px", borderTop: "1px solid var(--border-soft)" } },
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    class: "btn btn-sm btn-subtle",
+                    onClick: () => enterPortal(cls, ""),
+                  },
+                  "Lewati, Masuk sebagai Tamu →"
+                )
+              )
+            : null
         )
       )
     );
@@ -371,7 +399,7 @@ export async function mountHomeView({ root, query, signal }) {
         const guestNameIn = h("input", {
           type: "text",
           class: "input",
-          placeholder: "Contoh: Raka (opsional)",
+          placeholder: "Contoh: Raka Pratama",
           maxlength: "40",
         });
 
@@ -384,12 +412,12 @@ export async function mountHomeView({ root, query, signal }) {
             h(
               "div",
               null,
-              "Daftar akun nilai untuk ",
+              "Daftar akun siswa untuk kelas ",
               h("strong", null, cls.name),
-              " belum dihubungkan. Kamu tetap bisa membuka seluruh Jadwal, Kisi-Kisi, dan Latihan Soal!"
+              " belum ditambahkan. Isi namamu di bawah agar bisa membuka Latihan Soal, Jadwal, dan Kisi-Kisi!"
             )
           ),
-          h("div", { class: "field" }, h("label", { class: "field-label" }, "Nama Panggilan (Opsional)"), guestNameIn),
+          h("div", { class: "field" }, h("label", { class: "field-label" }, "Nama Lengkap / Panggilan"), guestNameIn),
           h(
             "button",
             {
@@ -397,12 +425,17 @@ export async function mountHomeView({ root, query, signal }) {
               class: "btn btn-gold",
               onClick: () => {
                 const nm = guestNameIn.value.trim();
+                if (!nm) {
+                  notify("Masukkan namamu terlebih dahulu sebelum melanjutkan.", true);
+                  guestNameIn.focus();
+                  return;
+                }
                 StudentSession.save({ slug: cls.slug, name: nm, userId: null });
-                if (nm) StudentSession.markConfirmed();
+                StudentSession.markConfirmed();
                 enterPortal(cls, nm);
               },
             },
-            "Masuk ke Portal Kelas ",
+            "Masuk & Lanjutkan ",
             ic("fa-solid fa-arrow-right")
           )
         );
@@ -609,7 +642,7 @@ export async function mountHomeView({ root, query, signal }) {
     try {
       const cls = await findClass(saved.slug);
       if (signal.aborted) return;
-      if (wantAccountStep && !saved.claimed) {
+      if (wantAccountStep && !StudentSession.isLoggedIn()) {
         await renderRosterStep(cls);
       } else {
         renderActivePass(cls, saved);

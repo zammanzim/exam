@@ -2,8 +2,8 @@
 // VIEW: QUIZ ARENA — Hub Mapel, Runner Ujian & Evaluasi Soal (SPA)
 // ==========================================================================
 
-import { promptIdentityOnce, renderAppShell } from "../components/navbar.js?cb=70";
-import { getClassBundle, getSubjectQuestions, recordQuizAttempt } from "../core/api.js?cb=70";
+import { promptIdentityOnce, renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=72";
+import { getClassBundle, getSubjectQuestions, recordQuizAttempt } from "../core/api.js?cb=72";
 import {
   h,
   ic,
@@ -13,17 +13,17 @@ import {
   rotateExamDays,
   slugNorm,
   typesetMath,
-} from "../core/dom.js?cb=70";
-import { ENV, pageUrl } from "../core/env.js?cb=70";
-import { syncRouteParams } from "../core/router.js?cb=70";
-import { QuizVault, StudentSession } from "../core/storage.js?cb=70";
+} from "../core/dom.js?cb=72";
+import { ENV, pageUrl } from "../core/env.js?cb=72";
+import { syncRouteParams } from "../core/router.js?cb=72";
+import { QuizVault, StudentSession } from "../core/storage.js?cb=72";
 import {
   getDeviceKey,
   initPageTelemetry,
   logQuizComplete,
   logQuizStart,
   logQuizStep,
-} from "../core/telemetry.js?cb=70";
+} from "../core/telemetry.js?cb=72";
 
 export async function mountQuizView({ root, query, signal }) {
   const savedProf = StudentSession.get();
@@ -178,7 +178,11 @@ export async function mountQuizView({ root, query, signal }) {
                       {
                         type: "button",
                         class: "subj-tile",
-                        onClick: () => showBriefingScreen(s.slug),
+                        onClick: () => {
+                          const targetQuizUrl = pageUrl("quiz", { id: bundle.cls.slug, mapel: s.slug });
+                          if (!requireLoginForQuiz(targetQuizUrl)) return;
+                          showBriefingScreen(s.slug);
+                        },
                       },
                       h(
                         "div",
@@ -303,6 +307,7 @@ export async function mountQuizView({ root, query, signal }) {
   // ---------- 3. RUNNER SOAL ----------
   const launchRunner = async (startFresh) => {
     if (!currentSubj) return;
+    if (!requireLoginForQuiz(pageUrl("quiz", { id: bundle.cls.slug, mapel: currentSubj.slug }))) return;
     stopTimer();
     screenState = "runner";
     mount(root, renderSkeletons(2));
@@ -487,7 +492,8 @@ export async function mountQuizView({ root, query, signal }) {
       answers[curIdx] = pickedIdx;
       lastAnsweredIdx = curIdx;
       QuizVault.saveDraft(bundle.cls.slug, currentSubj.slug, { idx: curIdx, answers, total });
-      logQuizStep(currentSubj.slug, curIdx + 1, total, bundle.cls.slug);
+      const answeredCount = answers.filter((a) => a !== null && a !== undefined).length;
+      logQuizStep(currentSubj.slug, answeredCount, total, bundle.cls.slug);
 
       choiceNodes.forEach((btnNode, bi) => {
         btnNode.disabled = true;
@@ -798,7 +804,12 @@ export async function mountQuizView({ root, query, signal }) {
       initPageTelemetry("quiz", bundle.cls.slug);
       promptIdentityOnce();
       if (initialMapelSlug && subjects.some((s) => s.slug.toLowerCase() === initialMapelSlug)) {
-        showBriefingScreen(initialMapelSlug);
+        if (!StudentSession.isLoggedIn()) {
+          showHubScreen();
+          requireLoginForQuiz(pageUrl("quiz", { id: bundle.cls.slug, mapel: initialMapelSlug }));
+        } else {
+          showBriefingScreen(initialMapelSlug);
+        }
       } else {
         showHubScreen();
       }
