@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mengalihkan… • e-learniz</title>
+    <script>
+      (function () {
+        var p = location.pathname.replace(/^\/+|\/+$/g, "").replace(/\.html$/i, "");
+        var q = location.search || "";
+        var h = location.hash || "";
+        if (h && h.indexOf("#/") === 0) {
+          location.replace("/" + h);
+          return;
+        }
+        var allowed = { kisi: 1, quiz: 1, nilai: 1, admin: 1 };
+        var seg = p.split("/").pop().toLowerCase();
+        var target = allowed[seg] ? "#/" + seg + q : "#/" + q;
+        location.replace("/" + target);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

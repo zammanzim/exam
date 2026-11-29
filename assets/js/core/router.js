@@ -1,17 +1,18 @@
 // ==========================================================================
-// ROUTER — Hybrid SPA Router (Hash Mode di Local/Live Server & Clean URL di Prod)
+// ROUTER — Universal Hash SPA Router (#/, #/kisi, #/quiz, #/nilai, #/admin)
+// Aman di-refresh (F5) di mana pun (GitHub Pages, Cloudflare, maupun Live Server) tanpa 404!
 // ==========================================================================
 
 const VALID_PAGES = new Set(["home", "kisi", "quiz", "nilai", "admin"]);
 
-// Gunakan Hash Mode (#/kisi, #/admin) otomatis pada server statis lokal (VS Code Live Server)
-// agar tekan F5 / Refresh di rute mana pun tidak pernah menghasilkan 404 "Cannot GET /admin".
-// Di produksi (Cloudflare Pages + _redirects), otomatis memakai Clean Path (/kisi, /admin).
-export const IS_HASH_ROUTER =
-  location.protocol === "file:" ||
-  location.hostname === "localhost" ||
-  location.hostname === "127.0.0.1" ||
-  /\.local$/i.test(location.hostname);
+export const IS_HASH_ROUTER = true;
+
+function cleanBasePath() {
+  if (location.protocol === "file:") return location.pathname;
+  let p = location.pathname.replace(/index\.html$/i, "");
+  p = p.replace(/\/(kisi|quiz|nilai|admin)(\.html)?\/?$/i, "/");
+  return p || "/";
+}
 
 function normalizePageName(raw) {
   const cleaned = String(raw || "")
@@ -107,21 +108,23 @@ function emitRouteChange(force = false) {
 
 export function navigate(page, params = {}, { replace = false, force = false } = {}) {
   const href = routeHref(page, params);
-  if (IS_HASH_ROUTER) {
-    if (replace) {
-      const base = location.pathname + location.search;
-      history.replaceState(null, "", `${base}${href}`);
-    } else if (location.hash !== href) {
-      location.hash = href;
-      if (force) emitRouteChange(true);
-      return; // hashchange akan memanggil emitRouteChange
-    }
+  const base = cleanBasePath();
+  if (replace) {
+    history.replaceState(null, "", `${base}${href}`);
     emitRouteChange(force);
-  } else {
-    if (replace) history.replaceState(null, "", href);
-    else history.pushState(null, "", href);
-    emitRouteChange(force);
+    return;
   }
+  if (location.pathname !== base || location.search) {
+    history.pushState(null, "", `${base}${href}`);
+    emitRouteChange(force);
+    return;
+  }
+  if (location.hash !== href) {
+    location.hash = href;
+    if (force) emitRouteChange(true);
+    return; // hashchange akan memanggil emitRouteChange
+  }
+  emitRouteChange(force);
 }
 
 export function navigateUrl(rawTarget, { replace = false } = {}) {
@@ -164,12 +167,7 @@ export function syncRouteParams(patch = {}) {
   const nextSig = `${cur.page}?${nextQuery.toString()}`;
   activeSignature = nextSig;
   const href = routeHref(cur.page, nextQuery);
-  if (IS_HASH_ROUTER) {
-    const base = location.pathname + location.search;
-    history.replaceState(null, "", `${base}${href}`);
-  } else {
-    history.replaceState(null, "", href);
-  }
+  history.replaceState(null, "", `${cleanBasePath()}${href}`);
 }
 
 export function startRouter(onRoute) {
@@ -217,10 +215,10 @@ export function startRouter(onRoute) {
     }
   });
 
-  // Pastikan di mode hash lokal, URL awal langsung ternormalisasi ke #/...
-  if (IS_HASH_ROUTER && !location.hash.startsWith("#/")) {
+  // Normalisasi URL awal (termasuk legacy /kisi, /index.html, atau /?id=...) langsung ke #/...
+  const base = cleanBasePath();
+  if (!location.hash.startsWith("#/") || location.pathname !== base || location.search) {
     const initial = parseCurrentRoute();
-    const base = location.pathname;
     history.replaceState(null, "", `${base}${routeHref(initial.page, initial.query)}`);
   }
 
