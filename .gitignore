@@ -1,0 +1,7 @@
+node_modules/
+tools/node_modules/
+worker/.wrangler/
+backups/
+asas1_2026_seed.sql
+.env
+.env.*

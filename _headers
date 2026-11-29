@@ -1,0 +1,28 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/
+  Cache-Control: no-cache, must-revalidate
+
+/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/kisi
+  Cache-Control: no-cache, must-revalidate
+
+/quiz
+  Cache-Control: no-cache, must-revalidate
+
+/nilai
+  Cache-Control: no-cache, must-revalidate
+
+/admin
+  Cache-Control: no-cache, must-revalidate
+
+/version.json
+  Cache-Control: no-store, max-age=0
+
+/assets/*
+  Cache-Control: public, max-age=0, must-revalidate
