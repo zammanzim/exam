@@ -2,7 +2,7 @@
 // STORAGE — Sesi Siswa/Super Admin, Token Persisten, Quiz & Cross-Page Cache
 // ==========================================================================
 
-import { ENV } from "./env.js?cb=70";
+import { ENV } from "./env.js?cb=72";
 
 function readJSON(store, key) {
   try {
@@ -144,6 +144,11 @@ export const StudentSession = {
   isSuperAdmin() {
     const p = StudentSession.get();
     return Boolean(p && p.role === "super_admin" && AdminVault.isAuthenticated());
+  },
+
+  isLoggedIn() {
+    const p = StudentSession.get();
+    return Boolean(p && p.slug && String(p.name || "").trim());
   },
 
   isOwnerProfile() {

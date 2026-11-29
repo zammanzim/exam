@@ -119,6 +119,21 @@ CREATE TABLE IF NOT EXISTS public.exam_scores (
     created_at  TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS public.exam_quiz_progress (
+    device_key  TEXT NOT NULL,
+    subject     TEXT NOT NULL,
+    name        TEXT NOT NULL DEFAULT 'someone',
+    class_slug  TEXT NOT NULL DEFAULT '',
+    quiz_idx    INTEGER NOT NULL DEFAULT 0,
+    quiz_total  INTEGER NOT NULL DEFAULT 0,
+    score       INTEGER,
+    benar       INTEGER,
+    best_score  INTEGER,
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_at  TIMESTAMPTZ DEFAULT NOW(),
+    PRIMARY KEY (device_key, subject)
+);
+
 CREATE TABLE IF NOT EXISTS public.exam_guests (
     id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name        TEXT DEFAULT 'someone',

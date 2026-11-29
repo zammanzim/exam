@@ -2,22 +2,22 @@
 // ADMIN PANELS — 5 Modul Kerja Studio Admin (Jadwal, Kisi, Soal, Guru, Live)
 // ==========================================================================
 
-import { notify } from "../components/dialog.js?cb=70";
+import { notify } from "../components/dialog.js?cb=72";
 import {
   buildRichEditor,
   buildUploadZone,
   removeFileFromR2,
   uploadFileToR2,
-} from "../components/editor.js?cb=70";
-import { readableFileName } from "../components/lightbox.js?cb=70";
+} from "../components/editor.js?cb=72";
+import { readableFileName } from "../components/lightbox.js?cb=72";
 import {
   getClassBundle,
   getLiveActivity,
   listAdminQuestions,
   runAdminMutation,
   watchLiveActivity,
-} from "../core/api.js?cb=70";
-import { h, ic, isNoiseSlot, mount, renderSkeletons, sortKisiBySchedule } from "../core/dom.js?cb=70";
+} from "../core/api.js?cb=72";
+import { h, ic, isNoiseSlot, mount, renderSkeletons, sortKisiBySchedule } from "../core/dom.js?cb=72";
 
 const DAYS_ALL = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
@@ -810,14 +810,36 @@ function relativeAgo(iso) {
 
 export function mountMonitorPanel(host, { classes, subjects }) {
   let presence = [];
+  let quizProgress = [];
   let events = [];
   let clsFilter = "all";
   let subjFilter = "all";
+  let studentQuery = "";
+
+  const classLabelBySlug = {};
+  (classes || []).forEach((c) => {
+    classLabelBySlug[c.slug] = c.name;
+  });
+  const subjNameBySlug = {};
+  (subjects || []).forEach((s) => {
+    subjNameBySlug[s.slug] = s.name;
+  });
 
   const kpiRow = h("div", { class: "kpi-row" });
   const onlineBody = h("tbody");
   const quizBody = h("tbody");
   const eventsHost = h("div");
+
+  const searchStudentIn = h("input", {
+    type: "search",
+    class: "input",
+    placeholder: "Cari nama siswa (lihat semua mapel yang dikerjakannya)…",
+    autocomplete: "off",
+    onInput: () => {
+      studentQuery = searchStudentIn.value.trim().toLowerCase();
+      paintTables();
+    },
+  });
 
   const clsSel = h(
     "select",
@@ -880,7 +902,13 @@ export function mountMonitorPanel(host, { classes, subjects }) {
     h(
       "div",
       { class: "surface-card", style: { marginBottom: "16px" } },
-      h("strong", { style: { display: "block", marginBottom: "10px" } }, "Pantauan Pengerjaan Latihan Soal"),
+      h("strong", { style: { display: "block", marginBottom: "4px" } }, "Pantauan Pengerjaan Latihan Soal (Semua Mapel per Siswa)"),
+      h(
+        "p",
+        { style: { fontSize: "0.8rem", color: "var(--ink-500)", marginBottom: "12px" } },
+        "Setiap mata pelajaran yang dikerjakan siswa tercatat terpisah tanpa saling menimpa."
+      ),
+      h("div", { style: { marginBottom: "10px" } }, searchStudentIn),
       h("div", { class: "form-grid-2", style: { marginBottom: "12px" } }, clsSel, subjSel),
       h(
         "div",
@@ -891,7 +919,16 @@ export function mountMonitorPanel(host, { classes, subjects }) {
           h(
             "thead",
             null,
-            h("tr", null, h("th", null, "Siswa"), h("th", null, "Kelas"), h("th", null, "Mapel"), h("th", null, "Progres"), h("th", null, "Status"))
+            h(
+              "tr",
+              null,
+              h("th", null, "Siswa"),
+              h("th", null, "Kelas"),
+              h("th", null, "Mapel"),
+              h("th", null, "Progres & Skor"),
+              h("th", null, "Waktu"),
+              h("th", null, "Status")
+            )
           ),
           quizBody
         )
@@ -908,21 +945,25 @@ export function mountMonitorPanel(host, { classes, subjects }) {
   const paintTables = () => {
     const now = Date.now();
     const isOnline = (r) => now - new Date(r.last_seen).getTime() < 120_000;
-    const isActiveQuiz = (r) => now - new Date(r.last_seen).getTime() < 300_000;
+    const isDoneQuiz = (r) => r.score !== null && r.score !== undefined;
+    const isActiveQuiz = (r) => !isDoneQuiz(r) && now - new Date(r.updated_at).getTime() < 300_000;
 
     const onlineCount = presence.filter(isOnline).length;
-    let qList = presence.filter((p) => (p.quiz_total || 0) > 0);
+    let qList = quizProgress.filter((p) => (p.quiz_total || 0) > 0);
     if (clsFilter !== "all") qList = qList.filter((p) => p.class_slug === clsFilter);
-    if (subjFilter !== "all") qList = qList.filter((p) => p.quiz_subject === subjFilter);
+    if (subjFilter !== "all") qList = qList.filter((p) => p.subject === subjFilter);
+    if (studentQuery) {
+      qList = qList.filter((p) => String(p.name || "").toLowerCase().includes(studentQuery));
+    }
 
-    const finishedCount = qList.filter((p) => p.quiz_idx >= p.quiz_total).length;
-    const workingCount = qList.filter((p) => p.quiz_idx < p.quiz_total && isActiveQuiz(p)).length;
+    const finishedCount = qList.filter(isDoneQuiz).length;
+    const workingCount = qList.filter(isActiveQuiz).length;
 
     mount(
       kpiRow,
       h("div", { class: "kpi-box" }, h("div", { class: "kpi-val" }, String(onlineCount)), h("div", { class: "kpi-lbl" }, "Sedang Online")),
-      h("div", { class: "kpi-box" }, h("div", { class: "kpi-val" }, String(workingCount)), h("div", { class: "kpi-lbl" }, "Mengerjakan Quiz")),
-      h("div", { class: "kpi-box" }, h("div", { class: "kpi-val" }, String(finishedCount)), h("div", { class: "kpi-lbl" }, "Selesai Quiz"))
+      h("div", { class: "kpi-box" }, h("div", { class: "kpi-val" }, String(workingCount)), h("div", { class: "kpi-lbl" }, "Sedang Mengerjakan")),
+      h("div", { class: "kpi-box" }, h("div", { class: "kpi-val" }, String(finishedCount)), h("div", { class: "kpi-lbl" }, "Mapel Selesai"))
     );
 
     mount(
@@ -934,7 +975,7 @@ export function mountMonitorPanel(host, { classes, subjects }) {
               "tr",
               null,
               h("td", { style: { fontWeight: "700" } }, p.name || "someone"),
-              h("td", null, p.class_slug || "-"),
+              h("td", null, classLabelBySlug[p.class_slug] || p.class_slug || "-"),
               h("td", null, p.page || "-"),
               h("td", { class: "mono", style: { fontSize: "0.78rem" } }, relativeAgo(p.last_seen)),
               h("td", null, h("span", { class: `badge ${on ? "badge-ok" : "badge-navy"}` }, on ? "Online" : "Offline"))
@@ -947,19 +988,22 @@ export function mountMonitorPanel(host, { classes, subjects }) {
       quizBody,
       qList.length
         ? qList.map((p) => {
-            const done = p.quiz_idx >= p.quiz_total;
-            const active = !done && isActiveQuiz(p);
+            const done = isDoneQuiz(p);
+            const active = isActiveQuiz(p);
+            const subjTitle = subjNameBySlug[p.subject] || p.subject || "-";
+            const clsTitle = classLabelBySlug[p.class_slug] || p.class_slug || "-";
+            const progText = done
+              ? `${p.quiz_total}/${p.quiz_total} • ${p.score} pts${p.benar != null ? ` (${p.benar} benar)` : ""}`
+              : `${Math.min(p.quiz_idx || 0, p.quiz_total)}/${p.quiz_total}${p.best_score != null ? ` (Rekor: ${p.best_score} pts)` : ""}`;
+
             return h(
               "tr",
               null,
               h("td", { style: { fontWeight: "700" } }, p.name || "someone"),
-              h("td", null, p.class_slug || "-"),
-              h("td", null, p.quiz_subject || "-"),
-              h(
-                "td",
-                { class: "mono" },
-                `${Math.min(p.quiz_idx, p.quiz_total)}/${p.quiz_total}${p.last_score != null ? ` (${p.last_score}pts)` : ""}`
-              ),
+              h("td", null, clsTitle),
+              h("td", null, h("span", { class: "badge badge-navy" }, subjTitle)),
+              h("td", { class: "mono", style: { fontSize: "0.82rem" } }, progText),
+              h("td", { class: "mono", style: { fontSize: "0.76rem", color: "var(--ink-500)" } }, relativeAgo(p.updated_at)),
               h(
                 "td",
                 null,
@@ -971,7 +1015,7 @@ export function mountMonitorPanel(host, { classes, subjects }) {
               )
             );
           })
-        : h("tr", null, h("td", { colspan: "5", style: { textAlign: "center", padding: "20px" } }, "Belum ada aktivitas quiz."))
+        : h("tr", null, h("td", { colspan: "6", style: { textAlign: "center", padding: "20px" } }, "Belum ada aktivitas pengerjaan soal."))
     );
 
     mount(
@@ -993,6 +1037,7 @@ export function mountMonitorPanel(host, { classes, subjects }) {
     try {
       const snap = await getLiveActivity();
       presence = snap.presence;
+      quizProgress = snap.quizProgress || [];
       events = snap.events;
       paintTables();
     } catch (err) {

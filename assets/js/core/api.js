@@ -3,9 +3,9 @@
 // ==========================================================================
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { slugNorm } from "./dom.js?cb=70";
-import { ENV } from "./env.js?cb=70";
-import { AdminVault, PageCache } from "./storage.js?cb=70";
+import { slugNorm } from "./dom.js?cb=72";
+import { ENV } from "./env.js?cb=72";
+import { AdminVault, PageCache } from "./storage.js?cb=72";
 
 export const supa = createClient(ENV.SUPABASE_URL, ENV.SUPABASE_ANON_KEY, {
   auth: {
@@ -313,14 +313,17 @@ export function recordQuizAttempt({ deviceKey, name, classSlug, subject, score, 
 }
 
 export async function getLiveActivity() {
-  const [presRes, evtRes] = await Promise.all([
-    supa.from("exam_presence").select("*").order("last_seen", { ascending: false }).limit(100),
-    supa.from("exam_events").select("*").order("created_at", { ascending: false }).limit(50),
+  const [presRes, quizRes, evtRes] = await Promise.all([
+    supa.from("exam_presence").select("*").order("last_seen", { ascending: false }).limit(120),
+    supa.from("exam_quiz_progress").select("*").order("updated_at", { ascending: false }).limit(500),
+    supa.from("exam_events").select("*").order("created_at", { ascending: false }).limit(60),
   ]);
   if (presRes.error) throw presRes.error;
+  if (quizRes.error) throw quizRes.error;
   if (evtRes.error) throw evtRes.error;
   return {
     presence: presRes.data || [],
+    quizProgress: quizRes.data || [],
     events: evtRes.data || [],
   };
 }
@@ -329,6 +332,7 @@ export function watchLiveActivity(onUpdate) {
   const channel = supa
     .channel("elearniz-live-" + Date.now())
     .on("postgres_changes", { event: "*", schema: "public", table: "exam_presence" }, () => onUpdate())
+    .on("postgres_changes", { event: "*", schema: "public", table: "exam_quiz_progress" }, () => onUpdate())
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "exam_events" }, () => onUpdate())
     .subscribe();
 
