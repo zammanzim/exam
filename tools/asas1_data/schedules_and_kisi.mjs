@@ -112,49 +112,44 @@ export const SUBJECTS = [
   { slug: "kktkr03", name: "KKTKR.03", icon: "fa-gears" },
 ];
 
-export function buildTeachersForAllClasses(existingTeachers = []) {
-  const map = new Map();
-  for (const r of existingTeachers) {
-    map.set(`${r.class_id}:${r.slug}`, { ...r });
-  }
+export function buildTeachersForAllClasses() {
+  const rows = [];
+  const rplGeneralTeachers = [
+    { slug: "pabp", name: "PABP", teacher: "Bu Imas Suryati, S.Pd.I., Gr." },
+    { slug: "pp", name: "PP", teacher: "Bu Eka Aprianti Mulyasari, S.Pd.I" },
+    { slug: "bahasaindonesia", name: "B. Indonesia", teacher: "Bu Winda Ruliani, S.Pd" },
+    { slug: "bahasainggris", name: "B. Inggris", teacher: "Pak Deni Herawan, S.Pd., Gr" },
+    { slug: "matematika", name: "Matematika", teacher: "Bu Mitha Restiyani, S.Pd" },
+    { slug: "sejarah", name: "Sejarah", teacher: "Bu Ismi Sini Nurjanah, S.A.P" },
+    { slug: "bahasajepang", name: "B. Jepang", teacher: "Bu Nira Ramadhini, S.Li" },
+    { slug: "bahasasunda", name: "B. Sunda", teacher: "Bu Dina Nuraini, S.Pd" },
+    { slug: "kik", name: "KIK", teacher: "Pak Muhammad Rifqi, S.A.B" },
+    { slug: "pjok", name: "PJOK", teacher: "Pak M. Tajul Arif Denashofar, S.Pd" },
+    { slug: "bk", name: "BK", teacher: "Bu Windy Intan Wulandari, S.Pd" },
+  ];
 
   for (const cls of CLASSES) {
-    // 1. PP — Bu Eka Aprianti Mulyasari, S.Pd.I
-    map.set(`${cls.id}:pp`, {
-      class_id: cls.id,
-      slug: "pp",
-      name: "PP",
-      teacher: "Bu Eka Aprianti Mulyasari, S.Pd.I",
-    });
+    for (const g of rplGeneralTeachers) {
+      rows.push({ class_id: cls.id, ...g });
+    }
 
-    // 2. B. Jepang — Bu Nira Ramadhini, S.Li
-    map.set(`${cls.id}:bahasajepang`, {
-      class_id: cls.id,
-      slug: "bahasajepang",
-      name: "B. Jepang",
-      teacher: "Bu Nira Ramadhini, S.Li",
-    });
-
-    // 3. B. Inggris — Pak Deni Herawan, S.Pd., Gr
-    map.set(`${cls.id}:bahasainggris`, {
-      class_id: cls.id,
-      slug: "bahasainggris",
-      name: "B. Inggris",
-      teacher: "Pak Deni Herawan, S.Pd., Gr",
-    });
-
-    // 4. Matematika (MTK Mitha untuk XI RPL 1–4)
     if (RPL_CLASS_IDS.includes(cls.id)) {
-      map.set(`${cls.id}:matematika`, {
-        class_id: cls.id,
-        slug: "matematika",
-        name: "Matematika",
-        teacher: "Bu Mitha Restiyani, S.Pd",
-      });
+      rows.push(
+        { class_id: cls.id, slug: "kkrpl01", name: "KKRPL.01", teacher: "Pak Rizky Reza Pangestu, S.Kom" },
+        { class_id: cls.id, slug: "kkrpl02", name: "KKRPL.02", teacher: "Pak Regi Warlinardi" },
+        { class_id: cls.id, slug: "kkrpl03", name: "KKRPL.03", teacher: "Pak Andre Ramadan" }
+      );
+    } else {
+      const p = cls.kkPrefix.toLowerCase();
+      rows.push(
+        { class_id: cls.id, slug: `${p}01`, name: `${cls.kkPrefix}.01`, teacher: "" },
+        { class_id: cls.id, slug: `${p}02`, name: `${cls.kkPrefix}.02`, teacher: "" },
+        { class_id: cls.id, slug: `${p}03`, name: `${cls.kkPrefix}.03`, teacher: "" }
+      );
     }
   }
 
-  return [...map.values()].sort((a, b) => a.class_id - b.class_id || a.slug.localeCompare(b.slug));
+  return rows.sort((a, b) => a.class_id - b.class_id || a.slug.localeCompare(b.slug));
 }
 
 // ==================== KISI-KISI 1: PENDIDIKAN PANCASILA (PP) ====================
