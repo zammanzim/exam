@@ -603,12 +603,12 @@ function ensureHeaderScaffold(headerHost) {
   const brandLink = h(
     "a",
     { class: "brand-link", id: "shellBrandLink", href: pageUrl("index") },
-    h("span", { class: "brand-mark" }, ic("fa-solid fa-feather-pointed")),
+    h("span", { class: "brand-mark" }, ic("fa-solid fa-graduation-cap")),
     h(
       "span",
       { class: "brand-text" },
       h("span", { class: "brand-name" }, "e-learniz"),
-      h("span", { class: "brand-sub" }, "an exam web created by nimi")
+      h("span", { class: "brand-sub" }, "an exam web created by nimi (nizam)")
     )
   );
 
