@@ -1,0 +1,286 @@
+// ==========================================================================
+// STORAGE — Sesi Siswa/Super Admin, Token Persisten, Quiz & Cross-Page Cache
+// ==========================================================================
+
+import { ENV } from "./env.js";
+
+function readJSON(store, key) {
+  try {
+    const raw = store.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeJSON(store, key, val) {
+  try {
+    store.setItem(key, JSON.stringify(val));
+  } catch {
+    /* ignore quota/private */
+  }
+}
+
+function removeKey(store, key) {
+  try {
+    store.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+}
+
+// ---------- 1. VAULT TOKEN SERVER (Persisten mengikuti sesi Super Admin) ----------
+const ADMIN_KEY = "exam_admin_v2";
+
+export const AdminVault = {
+  getSession() {
+    const s = readJSON(localStorage, ADMIN_KEY) || readJSON(sessionStorage, ADMIN_KEY);
+    if (!s || typeof s.token !== "string" || s.token.length < 32) return null;
+    if (s.expiresAt && new Date(s.expiresAt).getTime() <= Date.now()) {
+      removeKey(localStorage, ADMIN_KEY);
+      removeKey(sessionStorage, ADMIN_KEY);
+      return null;
+    }
+    return s;
+  },
+
+  getToken() {
+    const s = AdminVault.getSession();
+    return s ? s.token : null;
+  },
+
+  isAuthenticated() {
+    return Boolean(AdminVault.getToken());
+  },
+
+  save(token, expiresAt) {
+    writeJSON(localStorage, ADMIN_KEY, { token, expiresAt: expiresAt || null });
+    removeKey(sessionStorage, ADMIN_KEY);
+  },
+
+  clear() {
+    removeKey(localStorage, ADMIN_KEY);
+    removeKey(sessionStorage, ADMIN_KEY);
+    removeKey(sessionStorage, "exam_admin");
+  },
+};
+
+// ---------- 2. SESI IDENTITAS SISWA & SUPER ADMIN ----------
+const PROFILE_KEY = "exam_profile";
+const QUOTA_KEY = "exam_logout_quota";
+
+function localDateKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+export const StudentSession = {
+  get() {
+    const p = readJSON(localStorage, PROFILE_KEY);
+    if (p && p.slug) {
+      // Cegah klaim palsu akun Nizam / super_admin dari localStorage lama tanpa token server valid!
+      const looksPrivileged =
+        p.role === "super_admin" ||
+        String(p.user_id || "") === "1" ||
+        String(p.name || "").trim().toLowerCase().split(/\s+/)[0] === "nizam";
+      if (looksPrivileged && !AdminVault.isAuthenticated()) {
+        removeKey(localStorage, PROFILE_KEY);
+        return null;
+      }
+      return p;
+    }
+
+    try {
+      if (localStorage.getItem("exam_logged_out") === "1") return null;
+    } catch {
+      return null;
+    }
+
+    const legacy = readJSON(localStorage, "user");
+    if (legacy && (legacy.nickname || legacy.full_name)) {
+      // Jangan auto-login akun super_admin/Nizam tanpa verifikasi token server
+      if (
+        legacy.role === "super_admin" ||
+        String(legacy.id || "") === "1" ||
+        String(legacy.nickname || "").trim().toLowerCase() === "nizam"
+      ) {
+        return null;
+      }
+      const cid = parseInt(legacy.class_id, 10);
+      return {
+        slug: Number.isFinite(cid) && cid >= 1 && cid <= 4 ? `xrpl${cid}` : "",
+        name: legacy.nickname || legacy.short_name || String(legacy.full_name || "").split(" ")[0] || "",
+        user_id: legacy.id != null ? String(legacy.id) : null,
+        role: legacy.role || "student",
+        legacy: true,
+      };
+    }
+    return null;
+  },
+
+  save({ slug, name = "", userId = null, role = "student" }) {
+    const data = {
+      slug: String(slug || ""),
+      name: String(name || "").trim(),
+      user_id: userId !== null && userId !== undefined && userId !== "" ? String(userId) : null,
+      role: String(role || "student"),
+      claimed: userId !== null && userId !== undefined && userId !== "",
+    };
+    writeJSON(localStorage, PROFILE_KEY, data);
+    removeKey(localStorage, "exam_logged_out");
+    return data;
+  },
+
+  clear() {
+    removeKey(localStorage, PROFILE_KEY);
+    AdminVault.clear();
+    try {
+      localStorage.setItem("exam_logged_out", "1");
+    } catch {
+      /* ignore */
+    }
+  },
+
+  isSuperAdmin() {
+    const p = StudentSession.get();
+    return Boolean(p && p.role === "super_admin" && AdminVault.isAuthenticated());
+  },
+
+  isOwnerProfile() {
+    return StudentSession.isSuperAdmin();
+  },
+
+  switchRemaining() {
+    if (StudentSession.isSuperAdmin()) return 99;
+    const today = localDateKey();
+    const q = readJSON(localStorage, QUOTA_KEY);
+    const used = q && q.date === today && typeof q.n === "number" ? q.n : 0;
+    return Math.max(0, ENV.DAILY_SWITCH_LIMIT - used);
+  },
+
+  consumeSwitch() {
+    if (StudentSession.isSuperAdmin()) return;
+    const today = localDateKey();
+    const q = readJSON(localStorage, QUOTA_KEY);
+    const used = q && q.date === today && typeof q.n === "number" ? q.n : 0;
+    writeJSON(localStorage, QUOTA_KEY, { date: today, n: used + 1 });
+  },
+
+  isConfirmed() {
+    try {
+      return localStorage.getItem("exam_idok") === "1";
+    } catch {
+      return true;
+    }
+  },
+
+  markConfirmed() {
+    try {
+      localStorage.setItem("exam_idok", "1");
+    } catch {
+      /* ignore */
+    }
+  },
+};
+
+// ---------- 3. PROGRES & REKOR LATIHAN SOAL ----------
+export const QuizVault = {
+  getBest(classSlug, subjSlug) {
+    const v = readJSON(localStorage, `exam_best_${classSlug}_${subjSlug}`);
+    return v && typeof v.score === "number" ? v : null;
+  },
+
+  saveBest(classSlug, subjSlug, score, benar, total) {
+    const prev = QuizVault.getBest(classSlug, subjSlug);
+    if (!prev || score > prev.score) {
+      writeJSON(localStorage, `exam_best_${classSlug}_${subjSlug}`, {
+        score,
+        benar,
+        total,
+        at: Date.now(),
+      });
+    }
+  },
+
+  getDraft(classSlug, subjSlug) {
+    const v = readJSON(localStorage, `exam_prog_${classSlug}_${subjSlug}`);
+    if (v && Array.isArray(v.answers) && typeof v.idx === "number") return v;
+    return null;
+  },
+
+  saveDraft(classSlug, subjSlug, { idx, answers, total }) {
+    writeJSON(localStorage, `exam_prog_${classSlug}_${subjSlug}`, {
+      idx,
+      answers,
+      total,
+      at: Date.now(),
+    });
+  },
+
+  clearDraft(classSlug, subjSlug) {
+    removeKey(localStorage, `exam_prog_${classSlug}_${subjSlug}`);
+  },
+
+  isAutoAdvance() {
+    try {
+      return localStorage.getItem("exam_autonext") !== "0";
+    } catch {
+      return true;
+    }
+  },
+
+  setAutoAdvance(on) {
+    try {
+      localStorage.setItem("exam_autonext", on ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+  },
+};
+
+// ---------- 4. PREFERENSI TAMPILAN NILAI PRIBADI ----------
+export const ScorePrefs = {
+  getHidden(testId) {
+    const list = readJSON(localStorage, `nilai_myhide_${testId}`);
+    return Array.isArray(list) ? list : [];
+  },
+
+  toggleHidden(testId, subjKey) {
+    const cur = ScorePrefs.getHidden(testId);
+    const next = cur.includes(subjKey) ? cur.filter((x) => x !== subjKey) : [...cur, subjKey];
+    writeJSON(localStorage, `nilai_myhide_${testId}`, next);
+    return next;
+  },
+};
+
+// ---------- 5. CROSS-PAGE SESSION CACHE (SWR) ----------
+const CACHE_PREFIX = "elearniz_cache_";
+
+export const PageCache = {
+  read(key, ttlMs = ENV.CACHE_TTL_MS) {
+    const entry = readJSON(sessionStorage, CACHE_PREFIX + key);
+    if (!entry || !entry.ts || !("payload" in entry)) return null;
+    return {
+      payload: entry.payload,
+      fresh: Date.now() - entry.ts < ttlMs,
+    };
+  },
+
+  write(key, payload) {
+    writeJSON(sessionStorage, CACHE_PREFIX + key, { ts: Date.now(), payload });
+    return payload;
+  },
+
+  bust(prefix = "") {
+    try {
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith(CACHE_PREFIX + prefix)) {
+          sessionStorage.removeItem(k);
+        }
+      }
+    } catch {
+      /* ignore */
+    }
+  },
+};

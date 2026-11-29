@@ -1,60 +1,62 @@
-# EXAM — standalone (tanpa login)
+# e-learniz — Portal Ujian, Kisi-Kisi, Quiz & Rapor Nilai (SPA)
 
-2 halaman publik + 1 admin minimal. DB: tabel `exam_*` (fresh dari 0).
-Media: **R2 WAJIB** (Supabase Storage dilarang — usage bengkak).
-Kelas via `?id=` (default xrpl2), ga ada UI ganti kelas — tiap kelas
-punya link sendiri. `index.html` cuma redirect ke kisi.
+Aplikasi **Single-Page Application (SPA)** berbasis ES Modules murni (tanpa *bundler*/framework berat) dengan satu shell [index.html](index.html) untuk jadwal ujian, kisi-kisi materi, simulasi latihan soal (CBT), rekap nilai rapor kelas, dan **Studio Admin**.
 
-## Buka
+---
 
-- `index.html` → pilih kelas + nama (opsional)
-- `kisi.html?id=xrpl1` → jadwal hari ini + kisi per hari (entry utama)
-- `quiz.html?id=xrpl1&mapel=mtk` → latihan soal bernilai (`mapel` opsional)
-- `nilai.html?id=asts` → nilai asli guru (pribadi + leaderboard + file)
-- `admin.html` → PIN default `1234` (ganti di tabel `exam_settings`)
+## Struktur Proyek
 
-Static doang, langsung serve folder ini (mis. `npx serve` / hosting statis).
-Ga ada relasi ke folder e-learniz.
-
-## Struktur
-
+```text
+.
+├── index.html                  # Satu-satunya shell HTML (Single-Page Application)
+├── _redirects                  # Fallback SPA & redirect .html lama untuk Cloudflare Pages
+├── _headers                    # Security & cache headers untuk Cloudflare Pages
+├── version.json                # Penanda versi live untuk notifikasi auto-update
+├── schema.sql                  # Dokumentasi skema, indeks, RPC & RLS Supabase
+├── assets/
+│   ├── css/
+│   │   ├── base.css            # Design tokens (Cream Paper, Ink Navy, Brass Gold) & utilitas
+│   │   ├── shell.css           # Header, dock navigasi, mobile bottom bar, modal, lightbox
+│   │   └── pages.css           # Komponen spesifik tiap view
+│   └── js/
+│       ├── app.js              # Entry point SPA & orkestrator lifecycle view
+│       ├── core/
+│       │   ├── env.js          # Konfigurasi Supabase, R2, dan helper pageUrl()
+│       │   ├── router.js       # Hybrid SPA Router (#/... di lokal & clean path /... di produksi)
+│       │   ├── dom.js          # Factory elemen deklaratif, sanitasi HTML, & KaTeX
+│       │   ├── storage.js      # Sesi siswa, kuota ganti akun, progres kuis, & token admin
+│       │   ├── api.js          # Wrapper RPC Supabase + SWR sessionStorage cache
+│       │   └── telemetry.js    # Heartbeat kehadiran 30 detik & log aktivitas
+│       ├── components/
+│       │   ├── navbar.js       # App shell (Header, Mobile Bar, Menu Akun, Footer)
+│       │   ├── dialog.js       # Modal & Toast
+│       │   ├── lightbox.js     # Galeri lampiran R2 & PDF/Image viewer
+│       │   └── editor.js       # Rich-text editor kisi-kisi & uploader Cloudflare R2
+│       └── pages/
+│           ├── home.js         # View Beranda (Kartu Peserta & Wizard Kelas/Absen)
+│           ├── kisi.js         # View Jadwal & Kisi-Kisi
+│           ├── quiz.js         # View Arena Latihan Soal & Evaluasi
+│           ├── nilai.js        # View Rapor Pribadi, KPI, Podium & Dokumen Guru
+│           ├── admin.js        # View Studio Admin (Gerbang PIN Server)
+│           └── admin-panels.js # 5 Panel Kerja Admin (Jadwal, Kisi, Soal, Guru, Monitor)
+└── worker/
+    ├── presign.js              # Cloudflare Worker R2 Presign (verifikasi Bearer token admin)
+    └── wrangler.toml
 ```
-index.html (redirect)  kisi.html  quiz.html  admin.html
-js/config.js  js/db.js  js/media.js  js/kisi.js  js/quiz.js  js/admin.js
-css/style.css
-worker/presign.js + wrangler.toml
-tools/migrate-exam-r2.mjs
-schema.sql
-```
 
-## Setup R2 (wajib — tanpa ini upload mati, baca file lama tetap jalan)
+---
 
-1. Cloudflare R2: bikin bucket `exam` + custom domain
-   (`https://media.e-learniz.my.id`, live) + CORS:
-   AllowOrigin=domain exam, AllowMethods=GET,PUT,DELETE,HEAD,
-   AllowHeaders=Content-Type.
-2. R2 → Manage API tokens → bikin token Read & Write → catat
-   Access Key + Secret + Endpoint.
-3. Deploy `worker/presign.js` (wrangler + secrets, lihat header file).
-4. `js/config.js`: isi `R2_PUBLIC_BASE` + `R2_PRESIGN_URL`,
-   set `R2_ENABLED = true`.
-5. Migrasi file lama SB → R2 (biar usage Supabase turun):
-   ```
-   cd C:\nimi\exam\tools
-   npm init -y; npm i @aws-sdk/client-s3
-   # set ENV (lihat header migrate-exam-r2.mjs), DRY_RUN=1 dulu, baru gas
-   ```
-6. Verifikasi semua lampiran kebuka via domain R2, abis itu hapus file
-   lama di bucket Supabase `subject-photos` biar usage turun.
-   (Jangan hapus sebelum verifikasi — DB lama e-learniz masih pake!)
+## Cara Menjalankan & Membuka Halaman Admin
 
-## Tabel (exam_*)
+### 1. Lokal (VS Code Live Server / Static Server)
+Langsung buka `index.html` dengan **Live Server** (`http://127.0.0.1:5500`).
+- Di `localhost` / `127.0.0.1`, router otomatis memakai mode hash (`#/`, `#/kisi`, `#/quiz`, `#/nilai`, `#/admin`) sehingga menekan **Refresh (F5)** di halaman mana pun tidak pernah `404`.
+- **Cara buka Studio Admin:** klik **Studio Admin** di *footer* bawah, lewat menu profil kanan atas (**Buka Studio Admin**), atau akses langsung `#/admin`.
 
-- `exam_classes` (slug unik: xrpl1..xrpl4)
-- `exam_config` (exam_days per kelas)
-- `exam_schedules` (class_id, day_name, items JSONB `[{jam, mapel}]`)
-- `exam_kisi` (class_id, day_name eksplisit, subject, content)
-- `exam_media` (kisi_id, path relatif/URL, label, kind)
-- `exam_questions` (subject slug global, question, options JSONB, answer, explanation)
-- `exam_subjects` (slug, name, icon)
-- `exam_settings` (admin_pin)
+### 2. Produksi (Cloudflare Pages)
+- Di domain produksi (`e-learniz.my.id`), router otomatis memakai *Clean URL* (`/`, `/kisi`, `/quiz`, `/nilai`, `/admin`) yang didukung aturan `/* /index.html 200` pada `_redirects`.
+- Untuk memperbarui Worker R2 agar memvalidasi token sesi admin:
+  ```bash
+  cd worker
+  npx wrangler deploy
+  ```
