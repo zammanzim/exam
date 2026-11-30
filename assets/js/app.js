@@ -2,15 +2,15 @@
 // APP — Entry Point Tunggal SPA e-learniz (Router + View Lifecycle Controller)
 // ==========================================================================
 
-import { closeModal } from "./components/dialog.js?cb=73";
-import { closeLightbox } from "./components/lightbox.js?cb=73";
-import { h, mount, renderSkeletons } from "./core/dom.js?cb=73";
-import { startRouter } from "./core/router.js?cb=73";
-import { mountAdminView } from "./pages/admin.js?cb=73";
-import { mountHomeView } from "./pages/home.js?cb=73";
-import { mountKisiView } from "./pages/kisi.js?cb=73";
-import { mountNilaiView } from "./pages/nilai.js?cb=73";
-import { mountQuizView } from "./pages/quiz.js?cb=73";
+import { closeModal } from "./components/dialog.js?cb=74";
+import { closeLightbox } from "./components/lightbox.js?cb=74";
+import { h, mount, renderSkeletons } from "./core/dom.js?cb=74";
+import { startRouter } from "./core/router.js?cb=74";
+import { mountAdminView } from "./pages/admin.js?cb=74";
+import { mountHomeView } from "./pages/home.js?cb=74";
+import { mountKisiView } from "./pages/kisi.js?cb=74";
+import { mountNilaiView } from "./pages/nilai.js?cb=74";
+import { mountQuizView } from "./pages/quiz.js?cb=74";
 
 const VIEWS = {
   home: mountHomeView,

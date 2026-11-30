@@ -2,10 +2,10 @@
 // EDITOR & R2 UPLOADER — Rich Text Editor + Drag-Drop Kompresi & Presign R2
 // ==========================================================================
 
-import { cleanRichHTML, h, ic, mount } from "../core/dom.js?cb=73";
-import { ENV } from "../core/env.js?cb=73";
-import { AdminVault } from "../core/storage.js?cb=73";
-import { detectMediaType, mediaIconClass } from "./lightbox.js?cb=73";
+import { cleanRichHTML, h, ic, mount } from "../core/dom.js?cb=74";
+import { ENV } from "../core/env.js?cb=74";
+import { AdminVault } from "../core/storage.js?cb=74";
+import { detectMediaType, mediaIconClass } from "./lightbox.js?cb=74";
 
 export function buildRichEditor(initialHTML = "", placeholder = "Ketik poin-poin kisi-kisi atau rangkuman materi…") {
   const area = h("div", {
