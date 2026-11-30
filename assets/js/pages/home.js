@@ -2,8 +2,8 @@
 // VIEW: HOME — Kartu Peserta Aktif & Wizard Pilih Kelas/Akun (SPA)
 // ==========================================================================
 
-import { closeModal, notify, openModal } from "../components/dialog.js?cb=73";
-import { renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=73";
+import { closeModal, notify, openModal } from "../components/dialog.js?cb=74";
+import { renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=74";
 import {
   findClass,
   getActiveClasses,
@@ -11,12 +11,12 @@ import {
   loginSuperAdminAccount,
   logoutAdminSession,
   recordGuest,
-} from "../core/api.js?cb=73";
-import { extractMajorCode, h, ic, mount, renderSkeletons } from "../core/dom.js?cb=73";
-import { pageUrl } from "../core/env.js?cb=73";
-import { navigateUrl } from "../core/router.js?cb=73";
-import { StudentSession } from "../core/storage.js?cb=73";
-import { initPageTelemetry } from "../core/telemetry.js?cb=73";
+} from "../core/api.js?cb=74";
+import { extractMajorCode, h, ic, mount, renderSkeletons } from "../core/dom.js?cb=74";
+import { pageUrl } from "../core/env.js?cb=74";
+import { navigateUrl } from "../core/router.js?cb=74";
+import { StudentSession } from "../core/storage.js?cb=74";
+import { initPageTelemetry } from "../core/telemetry.js?cb=74";
 
 function isProtectedAccount(u) {
   if (!u) return false;
