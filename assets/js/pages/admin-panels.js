@@ -2,22 +2,22 @@
 // ADMIN PANELS — 5 Modul Kerja Studio Admin (Jadwal, Kisi, Soal, Guru, Live)
 // ==========================================================================
 
-import { notify } from "../components/dialog.js?cb=74";
+import { notify } from "../components/dialog.js?cb=76";
 import {
   buildRichEditor,
   buildUploadZone,
   removeFileFromR2,
   uploadFileToR2,
-} from "../components/editor.js?cb=74";
-import { readableFileName } from "../components/lightbox.js?cb=74";
+} from "../components/editor.js?cb=76";
+import { readableFileName } from "../components/lightbox.js?cb=76";
 import {
   getClassBundle,
   getLiveActivity,
   listAdminQuestions,
   runAdminMutation,
   watchLiveActivity,
-} from "../core/api.js?cb=74";
-import { h, ic, isNoiseSlot, mount, renderSkeletons, sortKisiBySchedule } from "../core/dom.js?cb=74";
+} from "../core/api.js?cb=76";
+import { h, ic, isNoiseSlot, mount, renderSkeletons, sortKisiBySchedule } from "../core/dom.js?cb=76";
 
 const DAYS_ALL = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
@@ -971,12 +971,20 @@ export function mountMonitorPanel(host, { classes, subjects }) {
       presence.length
         ? presence.slice(0, 40).map((p) => {
             const on = isOnline(p);
+            const pgText = String(p.page || "-");
+            const isStudyMode =
+              pgText.includes("•") ||
+              /^(Cloze|Flashcard|Speed Match|Recall|Blitz|Drill)/i.test(pgText);
             return h(
               "tr",
               null,
               h("td", { style: { fontWeight: "700" } }, p.name || "someone"),
               h("td", null, classLabelBySlug[p.class_slug] || p.class_slug || "-"),
-              h("td", null, p.page || "-"),
+              h(
+                "td",
+                null,
+                isStudyMode ? h("span", { class: "badge badge-gold" }, pgText) : pgText
+              ),
               h("td", { class: "mono", style: { fontSize: "0.78rem" } }, relativeAgo(p.last_seen)),
               h("td", null, h("span", { class: `badge ${on ? "badge-ok" : "badge-navy"}` }, on ? "Online" : "Offline"))
             );
@@ -1021,14 +1029,20 @@ export function mountMonitorPanel(host, { classes, subjects }) {
     mount(
       eventsHost,
       events.length
-        ? events.slice(0, 25).map((ev) =>
-            h(
+        ? events.slice(0, 25).map((ev) => {
+            const kindLabel =
+              ev.kind === "study_mode"
+                ? "🎯 Mulai Mode"
+                : ev.kind === "study_done"
+                  ? "✅ Selesai Mode"
+                  : ev.kind;
+            return h(
               "div",
               { class: "record-item" },
-              h("strong", null, `[${ev.kind}] ${ev.detail || ""}`),
+              h("strong", null, `[${kindLabel}] ${ev.detail || ""}`),
               h("span", { style: { fontSize: "0.75rem", color: "var(--ink-500)" } }, `${ev.name || ""} • ${relativeAgo(ev.created_at)}`)
-            )
-          )
+            );
+          })
         : h("p", { style: { fontSize: "0.85rem", color: "var(--ink-500)" } }, "Log aktivitas kosong.")
     );
   };

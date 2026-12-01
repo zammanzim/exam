@@ -1655,3 +1655,520 @@ a.sched-subj:hover {
   font-size: 0.65rem;
   cursor: pointer;
 }
+
+
+/* ==========================================================================
+   6. INTERACTIVE STUDY MODES (Cloze Kisi, Study Hub, Flashcard 3D, Match, Recall, Blitz)
+   Menggunakan penuh palet Warm Archival Paper, Navy & Brass Gold e-learniz.
+   ========================================================================== */
+
+/* Cloze Spoiler Bar & Keyword Chips (di #/kisi dan Mode Cloze #/quiz) */
+.cloze-bar {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  padding: 10px 14px;
+  margin: 14px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cloze-bar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cloze-chip {
+  display: inline;
+  padding: 1px 7px;
+  margin: 0 1px;
+  border-radius: 6px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  transition: all 0.15s ease;
+}
+
+.cloze-chip.is-masked {
+  background: var(--gold-200);
+  border-color: var(--gold-500);
+  color: transparent !important;
+  text-shadow: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cloze-chip.is-masked *,
+.cloze-chip.is-masked .katex {
+  opacity: 0 !important;
+}
+
+.cloze-chip.is-masked:hover {
+  background: var(--gold-400);
+}
+
+.cloze-chip.is-revealed {
+  background: var(--ok-100);
+  border-color: var(--ok-500);
+  color: var(--navy-950);
+  cursor: pointer;
+}
+
+/* Subject Study Hub (Mapel Command Center di #/quiz) */
+.study-hub-wrap {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.study-hub-banner {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  border-top: 4px solid var(--gold-500);
+  border-radius: var(--r-lg);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.study-hub-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.study-hub-left > div {
+  min-width: 0;
+}
+
+.study-hub-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, var(--navy-900), var(--navy-800));
+  color: var(--gold-400);
+  font-size: 1.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.study-hub-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.priority-banner {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: var(--r-md);
+  background: var(--warn-100);
+  border: 1.5px solid var(--gold-500);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.study-modes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.study-mode-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--r-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.study-mode-card:hover:not(:disabled) {
+  border-color: var(--gold-500);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.study-mode-card:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.study-mode-card.is-featured {
+  border-color: var(--gold-500);
+  background: linear-gradient(180deg, var(--gold-100) 0%, var(--bg-surface) 58%);
+}
+
+.study-mode-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.study-mode-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--navy-tint);
+  color: var(--navy-900);
+  border: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.study-mode-card.is-featured .study-mode-ico {
+  background: var(--navy-900);
+  color: var(--gold-400);
+  border-color: var(--navy-900);
+}
+
+.study-mode-card h3 {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--navy-950);
+  margin: 10px 0 4px;
+}
+
+.study-mode-card p {
+  font-size: 0.82rem;
+  color: var(--ink-500);
+  line-height: 1.5;
+}
+
+.study-mode-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-soft);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+
+.study-mode-foot i {
+  color: var(--gold-600);
+}
+
+/* Star Bookmark Button */
+.star-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink-400);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.14s ease;
+}
+
+.star-btn:hover {
+  border-color: var(--gold-500);
+  color: var(--gold-600);
+}
+
+.star-btn.is-starred {
+  background: var(--gold-100);
+  border-color: var(--gold-500);
+  color: var(--gold-600);
+}
+
+/* Mode 2: Flashcard 3D */
+.fc-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.fc-scene {
+  perspective: 1200px;
+  margin: 16px 0;
+}
+
+.fc-card {
+  position: relative;
+  width: 100%;
+  min-height: 310px;
+  transform-style: preserve-3d;
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.fc-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.fc-face {
+  width: 100%;
+  min-height: 310px;
+  border-radius: var(--r-lg);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.fc-front {
+  border-top: 4px solid var(--navy-900);
+}
+
+.fc-card.is-flipped .fc-front,
+.fc-card:not(.is-flipped) .fc-back {
+  pointer-events: none;
+}
+
+.fc-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  border-top: 4px solid var(--gold-500);
+  background: linear-gradient(180deg, var(--gold-100) 0%, var(--bg-surface) 45%);
+  overflow-y: auto;
+}
+
+.fc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fc-stem {
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.64;
+  color: var(--ink-900);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin: auto 0;
+}
+
+.fc-ans-pill {
+  padding: 15px 18px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--gold-500);
+  background: var(--gold-100);
+  color: var(--navy-950);
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fc-judge-bar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+/* Mode 3: Speed Match */
+.sm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.sm-tile {
+  min-height: 112px;
+  padding: 13px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--border-soft);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--ink-900);
+  overflow-wrap: anywhere;
+  transition: all 0.14s ease;
+}
+
+.sm-tile:hover:not(:disabled) {
+  border-color: var(--gold-500);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.sm-tile.kind-q {
+  border-top: 4px solid var(--navy-800);
+}
+
+.sm-tile.kind-a {
+  border-top: 4px solid var(--gold-500);
+}
+
+.sm-tile.is-selected {
+  border-color: var(--gold-500);
+  background: var(--gold-100);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.sm-tile.is-matched {
+  background: var(--ok-100);
+  border-color: var(--ok-500);
+  opacity: 0.38;
+  pointer-events: none;
+  transform: scale(0.97);
+}
+
+.sm-tile.is-wrong {
+  background: var(--err-100);
+  border-color: var(--err-500);
+  animation: smShake 0.32s ease;
+}
+
+@keyframes smShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+/* Mode 4: Recall Tanpa Opsi */
+.recall-hint-box {
+  padding: 12px 15px;
+  border-radius: var(--r-sm);
+  background: var(--navy-tint);
+  border: 1px dashed var(--navy-700);
+  color: var(--navy-950);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.recall-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.recall-row .input {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* Mode 5: Blitz Benar/Salah */
+.blitz-claim {
+  padding: 15px 18px;
+  border-radius: var(--r-md);
+  background: var(--navy-tint);
+  border-left: 4px solid var(--navy-800);
+  margin: 14px 0 18px;
+  overflow-wrap: anywhere;
+}
+
+.blitz-claim small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--navy-700);
+  margin-bottom: 4px;
+}
+
+.blitz-claim strong {
+  font-size: 1.08rem;
+  color: var(--navy-950);
+  line-height: 1.48;
+}
+
+.blitz-timer {
+  height: 7px;
+  border-radius: var(--r-pill);
+  background: var(--bg-subtle);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.blitz-timer > div {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ok-500), var(--gold-500), var(--err-500));
+  transition: width 0.09s linear;
+}
+
+.blitz-pads {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .study-hub-banner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .study-hub-left {
+    flex: none;
+    width: 100%;
+  }
+  .sm-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .fc-face,
+  .fc-card {
+    min-height: 270px;
+  }
+}
+
+@media (max-width: 480px) {
+  .fc-judge-bar,
+  .blitz-pads {
+    grid-template-columns: 1fr;
+  }
+  .study-hub-banner {
+    padding: 18px 16px;
+  }
+}

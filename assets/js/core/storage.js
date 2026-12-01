@@ -2,7 +2,7 @@
 // STORAGE — Sesi Siswa/Super Admin, Token Persisten, Quiz & Cross-Page Cache
 // ==========================================================================
 
-import { ENV } from "./env.js?cb=74";
+import { ENV } from "./env.js?cb=76";
 
 function readJSON(store, key) {
   try {
@@ -240,6 +240,89 @@ export const QuizVault = {
     } catch {
       /* ignore */
     }
+  },
+};
+
+// ---------- 3B. PROGRES HAFALAN INTERAKTIF PER SISWA (LOCAL VAULT) ----------
+function studyStorageKey(classSlug, subjSlug) {
+  const prof = StudentSession.get();
+  const actor =
+    prof && prof.user_id
+      ? `u${prof.user_id}`
+      : (prof && prof.name ? String(prof.name).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24) : "") || "guest";
+  return `exam_study_${actor}_${classSlug}_${subjSlug}`;
+}
+
+export const StudyVault = {
+  get(classSlug, subjSlug) {
+    const empty = {
+      weak_ids: [],
+      star_ids: [],
+      flash_ids: [],
+      match_ms: null,
+      blitz_streak: 0,
+      recall_best: null,
+    };
+    const v = readJSON(localStorage, studyStorageKey(classSlug, subjSlug));
+    if (!v || typeof v !== "object") return empty;
+    return {
+      weak_ids: Array.isArray(v.weak_ids) ? v.weak_ids.map(Number).filter(Number.isFinite) : [],
+      star_ids: Array.isArray(v.star_ids) ? v.star_ids.map(Number).filter(Number.isFinite) : [],
+      flash_ids: Array.isArray(v.flash_ids) ? v.flash_ids.map(Number).filter(Number.isFinite) : [],
+      match_ms: typeof v.match_ms === "number" && Number.isFinite(v.match_ms) ? v.match_ms : null,
+      blitz_streak: typeof v.blitz_streak === "number" && Number.isFinite(v.blitz_streak) ? v.blitz_streak : 0,
+      recall_best: typeof v.recall_best === "number" && Number.isFinite(v.recall_best) ? v.recall_best : null,
+    };
+  },
+
+  patch(classSlug, subjSlug, patch = {}) {
+    const cur = StudyVault.get(classSlug, subjSlug);
+    const next = { ...cur };
+    if (Array.isArray(patch.weak_ids)) next.weak_ids = patch.weak_ids.map(Number).filter(Number.isFinite);
+    if (Array.isArray(patch.star_ids)) next.star_ids = patch.star_ids.map(Number).filter(Number.isFinite);
+    if (Array.isArray(patch.flash_ids)) next.flash_ids = patch.flash_ids.map(Number).filter(Number.isFinite);
+    if (typeof patch.match_ms === "number" && Number.isFinite(patch.match_ms)) {
+      next.match_ms = cur.match_ms === null ? patch.match_ms : Math.min(cur.match_ms, patch.match_ms);
+    }
+    if (typeof patch.blitz_streak === "number" && Number.isFinite(patch.blitz_streak)) {
+      next.blitz_streak = Math.max(cur.blitz_streak || 0, patch.blitz_streak);
+    }
+    if (typeof patch.recall_best === "number" && Number.isFinite(patch.recall_best)) {
+      next.recall_best = cur.recall_best === null ? patch.recall_best : Math.max(cur.recall_best, patch.recall_best);
+    }
+    writeJSON(localStorage, studyStorageKey(classSlug, subjSlug), next);
+    return next;
+  },
+
+  isStarred(classSlug, subjSlug, qId) {
+    return StudyVault.get(classSlug, subjSlug).star_ids.includes(Number(qId));
+  },
+
+  toggleStar(classSlug, subjSlug, qId) {
+    const numId = Number(qId);
+    const set = new Set(StudyVault.get(classSlug, subjSlug).star_ids);
+    if (set.has(numId)) set.delete(numId);
+    else set.add(numId);
+    StudyVault.patch(classSlug, subjSlug, { star_ids: [...set] });
+    return set.has(numId);
+  },
+
+  recordOutcome(classSlug, subjSlug, qId, isCorrect, healOnCorrect = false) {
+    const numId = Number(qId);
+    if (!Number.isFinite(numId)) return;
+    const set = new Set(StudyVault.get(classSlug, subjSlug).weak_ids);
+    const had = set.has(numId);
+    if (!isCorrect && !had) {
+      set.add(numId);
+      StudyVault.patch(classSlug, subjSlug, { weak_ids: [...set] });
+    } else if (isCorrect && healOnCorrect && had) {
+      set.delete(numId);
+      StudyVault.patch(classSlug, subjSlug, { weak_ids: [...set] });
+    }
+  },
+
+  clearPriority(classSlug, subjSlug) {
+    return StudyVault.patch(classSlug, subjSlug, { weak_ids: [], star_ids: [] });
   },
 };
 
