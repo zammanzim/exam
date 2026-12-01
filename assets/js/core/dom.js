@@ -2,7 +2,7 @@
 // DOM — Declarative Element Factory, HTML Sanitizer, Schedule Utils & KaTeX
 // ==========================================================================
 
-import { ENV } from "./env.js?cb=74";
+import { ENV } from "./env.js?cb=76";
 
 export function h(tag, props = null, ...children) {
   const node = document.createElement(tag);
@@ -57,6 +57,20 @@ export function mount(target, ...nodes) {
 
 export function ic(faClass) {
   return h("i", { class: faClass, "aria-hidden": "true" });
+}
+
+export function shuffleArray(arr) {
+  const copy = [...(arr || [])];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+export function formatMs(ms) {
+  if (ms === null || ms === undefined || !Number.isFinite(Number(ms))) return "—";
+  return `${(Number(ms) / 1000).toFixed(1)}d`;
 }
 
 export function slugNorm(str) {
@@ -126,6 +140,8 @@ const SAFE_TAGS = new Set([
   "em",
   "u",
   "s",
+  "sup",
+  "sub",
   "ul",
   "ol",
   "li",
@@ -134,6 +150,8 @@ const SAFE_TAGS = new Set([
   "blockquote",
   "div",
   "span",
+  "code",
+  "pre",
 ]);
 
 export function cleanRichHTML(rawHtml) {
@@ -171,13 +189,41 @@ export function cleanRichHTML(rawHtml) {
           }
           return;
         }
-        if (name !== "class") n.removeAttribute(attr.name);
+        if (name !== "class" && !(tag === "ol" && name === "start")) n.removeAttribute(attr.name);
       });
     });
     return tpl.innerHTML;
   } catch {
     return "";
   }
+}
+
+const ALLOWED_RICH_TAG_RE = /<(?!\/?(?:p|h3|h4|b|strong|i|em|u|s|sup|sub|ul|ol|li|br|a|blockquote|div|span|code|pre)(?:\/?>|\s[^<>]*>))/gi;
+const HAS_RICH_TAG_RE = /<\/?(?:p|h3|h4|b|strong|i|em|u|s|sup|sub|ul|ol|li|br|a|blockquote|div|span|code|pre)(?:\s[^>]*)?>/i;
+
+export function hasRichMarkup(raw) {
+  return HAS_RICH_TAG_RE.test(String(raw ?? ""));
+}
+
+export function sanitizeRich(raw) {
+  const s = String(raw ?? "");
+  return cleanRichHTML(s.replace(ALLOWED_RICH_TAG_RE, "&lt;"));
+}
+
+export function hRich(tag, props, raw) {
+  const s = String(raw ?? "");
+  if (!hasRichMarkup(s)) return h(tag, props, s);
+  return h(tag, { ...(props || {}), unsafeHTML: sanitizeRich(s) });
+}
+
+export function setRichContent(el, raw) {
+  if (!el) return;
+  const s = String(raw ?? "");
+  if (!hasRichMarkup(s)) {
+    el.textContent = s;
+    return;
+  }
+  el.innerHTML = cleanRichHTML(s.replace(ALLOWED_RICH_TAG_RE, "&lt;"));
 }
 
 let katexLoader = null;
@@ -192,31 +238,37 @@ function injectScript(src) {
   });
 }
 
+export function preloadMath() {
+  if (typeof window.renderMathInElement === "function") return Promise.resolve();
+  if (!katexLoader) {
+    const cssUrl = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css";
+    if (!document.querySelector(`link[href="${cssUrl}"]`)) {
+      document.head.appendChild(h("link", { rel: "stylesheet", href: cssUrl }));
+    }
+    katexLoader = injectScript("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js")
+      .then(() => injectScript("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"))
+      .catch((e) => {
+        katexLoader = null;
+        throw e;
+      });
+  }
+  return katexLoader.catch(() => {});
+}
+
 export async function typesetMath(container) {
   const root = container || document.body;
   if (!root) return;
   const text = root.textContent || "";
-  if (!text.includes("\\(") && !text.includes("\\[")) return;
+  if (!text.includes("\\(") && !text.includes("\\[") && !text.includes("$$")) return;
 
   try {
     if (typeof window.renderMathInElement !== "function") {
-      if (!katexLoader) {
-        const cssUrl = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css";
-        if (!document.querySelector(`link[href="${cssUrl}"]`)) {
-          document.head.appendChild(h("link", { rel: "stylesheet", href: cssUrl }));
-        }
-        katexLoader = injectScript("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js")
-          .then(() => injectScript("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"))
-          .catch((e) => {
-            katexLoader = null;
-            throw e;
-          });
-      }
-      await katexLoader;
+      await preloadMath();
     }
     if (typeof window.renderMathInElement === "function") {
       window.renderMathInElement(root, {
         delimiters: [
+          { left: "$$", right: "$$", display: true },
           { left: "\\(", right: "\\)", display: false },
           { left: "\\[", right: "\\]", display: true },
         ],

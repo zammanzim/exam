@@ -2,16 +2,16 @@
 // VIEW: NILAI — Rapor Pribadi, KPI Kelas, Podium & Arsip Berkas (SPA)
 // ==========================================================================
 
-import { closeModal, notify, openModal } from "../components/dialog.js?cb=74";
-import { removeFileFromR2, uploadFileToR2 } from "../components/editor.js?cb=74";
-import { openLightbox, resolveMediaUrl } from "../components/lightbox.js?cb=74";
-import { renderAppShell } from "../components/navbar.js?cb=74";
-import { getScoresReport, runAdminMutation, toggleStudentPrivacy } from "../core/api.js?cb=74";
-import { extractMajorCode, h, ic, mount, renderSkeletons } from "../core/dom.js?cb=74";
-import { ENV, pageUrl } from "../core/env.js?cb=74";
-import { syncRouteParams } from "../core/router.js?cb=74";
-import { ScorePrefs, StudentSession } from "../core/storage.js?cb=74";
-import { initPageTelemetry } from "../core/telemetry.js?cb=74";
+import { closeModal, notify, openModal } from "../components/dialog.js?cb=76";
+import { removeFileFromR2, uploadFileToR2 } from "../components/editor.js?cb=76";
+import { openLightbox, resolveMediaUrl } from "../components/lightbox.js?cb=76";
+import { renderAppShell } from "../components/navbar.js?cb=76";
+import { getScoresReport, runAdminMutation, toggleStudentPrivacy } from "../core/api.js?cb=76";
+import { extractMajorCode, h, ic, mount, renderSkeletons } from "../core/dom.js?cb=76";
+import { ENV, pageUrl } from "../core/env.js?cb=76";
+import { syncRouteParams } from "../core/router.js?cb=76";
+import { ScorePrefs, StudentSession } from "../core/storage.js?cb=76";
+import { initPageTelemetry } from "../core/telemetry.js?cb=76";
 
 function colorForScore(num) {
   const v = Number(num);

@@ -2,9 +2,9 @@
 // VIEW: KISI-KISI & JADWAL — Card Hub Mata Pelajaran & Halaman Baca Detail
 // ==========================================================================
 
-import { renderMediaAttachments } from "../components/lightbox.js?cb=74";
-import { promptIdentityOnce, renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=74";
-import { getClassBundle } from "../core/api.js?cb=74";
+import { renderMediaAttachments } from "../components/lightbox.js?cb=76";
+import { promptIdentityOnce, renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=76";
+import { getClassBundle } from "../core/api.js?cb=76";
 import {
   cleanRichHTML,
   h,
@@ -15,10 +15,11 @@ import {
   slugNorm,
   sortKisiBySchedule,
   typesetMath,
-} from "../core/dom.js?cb=74";
-import { ENV, pageUrl } from "../core/env.js?cb=74";
-import { StudentSession } from "../core/storage.js?cb=74";
-import { initPageTelemetry } from "../core/telemetry.js?cb=74";
+} from "../core/dom.js?cb=76";
+import { ENV, pageUrl } from "../core/env.js?cb=76";
+import { StudentSession } from "../core/storage.js?cb=76";
+import { initPageTelemetry, logStudyModeStart } from "../core/telemetry.js?cb=76";
+import { enhanceClozeContainer } from "./study-modes.js?cb=76";
 
 function isSubjectMatch(a, b) {
   if (!a || !b) return false;
@@ -160,6 +161,13 @@ export async function mountKisiView({ root, query, signal }) {
         ? h("p", { style: { color: "var(--ink-500)", marginTop: "12px" } }, "Detail teks kisi-kisi belum ditambahkan.")
         : null;
 
+    const cloze = contentEl
+      ? enhanceClozeContainer(contentEl, {
+          initialMasked: query.get("cloze") === "1",
+          onActivate: () => logStudyModeStart("Cloze Kisi", targetItem.subject, cls.slug),
+        })
+      : { barNode: null, chipCount: 0 };
+
     const readerNode = h(
       "div",
       { class: "kisi-reader-wrap fade-up" },
@@ -197,6 +205,7 @@ export async function mountKisiView({ root, query, signal }) {
         ),
         h("h1", { class: "reader-title" }, targetItem.subject),
         renderMediaAttachments(targetItem.media),
+        cloze.chipCount > 0 ? cloze.barNode : null,
         contentEl,
         quizSlug
           ? h(
@@ -209,20 +218,40 @@ export async function mountKisiView({ root, query, signal }) {
                 ` Siap latihan? Tersedia ${qCounts[quizSlug]} butir soal`
               ),
               h(
-                "a",
-                {
-                  class: "btn btn-gold",
-                  href: pageUrl("quiz", { id: cls.slug, mapel: quizSlug }),
-                  onClick: (e) => {
-                    const targetQuizUrl = pageUrl("quiz", { id: cls.slug, mapel: quizSlug });
-                    if (!requireLoginForQuiz(targetQuizUrl)) {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }
+                "div",
+                { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
+                h(
+                  "a",
+                  {
+                    class: "btn btn-outline",
+                    href: pageUrl("quiz", { id: cls.slug, mapel: quizSlug, mode: "flash" }),
+                    onClick: (e) => {
+                      const targetUrl = pageUrl("quiz", { id: cls.slug, mapel: quizSlug, mode: "flash" });
+                      if (!requireLoginForQuiz(targetUrl)) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }
+                    },
                   },
-                },
-                ic("fa-solid fa-play"),
-                "Kerjakan Latihan Soal →"
+                  ic("fa-solid fa-layer-group"),
+                  "Flashcard"
+                ),
+                h(
+                  "a",
+                  {
+                    class: "btn btn-gold",
+                    href: pageUrl("quiz", { id: cls.slug, mapel: quizSlug }),
+                    onClick: (e) => {
+                      const targetQuizUrl = pageUrl("quiz", { id: cls.slug, mapel: quizSlug });
+                      if (!requireLoginForQuiz(targetQuizUrl)) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }
+                    },
+                  },
+                  ic("fa-solid fa-play"),
+                  "Pilih Mode Belajar / Soal →"
+                )
               )
             )
           : null

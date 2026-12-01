@@ -2,12 +2,13 @@
 // TELEMETRY — Presence Heartbeat 30 Detik & Log Aktivitas Siswa
 // ==========================================================================
 
-import { supa } from "./api.js?cb=74";
-import { parseCurrentRoute } from "./router.js?cb=74";
-import { QuizVault, StudentSession } from "./storage.js?cb=74";
+import { supa } from "./api.js?cb=76";
+import { parseCurrentRoute } from "./router.js?cb=76";
+import { QuizVault, StudentSession } from "./storage.js?cb=76";
 
 let cachedDeviceId = null;
 let hbInterval = null;
+let activePageLabel = "home";
 
 export function getDeviceKey() {
   if (cachedDeviceId) return cachedDeviceId;
@@ -114,18 +115,30 @@ function insertEvent(kind, detail, slug = "") {
 }
 
 export function initPageTelemetry(pageName, classSlug = "") {
-  upsertPresence(pageName, classSlug, { quiz_subject: "", quiz_idx: 0, quiz_total: 0 });
+  activePageLabel = pageName || "home";
+  upsertPresence(activePageLabel, classSlug, { quiz_subject: "", quiz_idx: 0, quiz_total: 0 });
   insertEvent("page", pageName, classSlug);
 
   if (hbInterval) clearInterval(hbInterval);
   hbInterval = setInterval(() => {
     if (document.visibilityState === "visible") {
-      upsertPresence(pageName, classSlug);
+      upsertPresence(activePageLabel, classSlug);
     }
   }, 30_000);
 }
 
+export function logStudyModeStart(modeLabel, subjectLabel, classSlug = "") {
+  activePageLabel = `${modeLabel} • ${subjectLabel}`;
+  upsertPresence(activePageLabel, classSlug, { quiz_subject: "", quiz_idx: 0, quiz_total: 0 });
+  insertEvent("study_mode", activePageLabel, classSlug);
+}
+
+export function logStudyModeFinish(modeLabel, summaryText, classSlug = "") {
+  insertEvent("study_done", `${modeLabel} • ${summaryText}`, classSlug);
+}
+
 export function logQuizStart(subject, total, classSlug = "") {
+  activePageLabel = "quiz";
   upsertPresence("quiz", classSlug, { quiz_subject: subject, quiz_idx: 0, quiz_total: total });
   upsertQuizProgress(subject, classSlug, {
     quiz_idx: 0,
