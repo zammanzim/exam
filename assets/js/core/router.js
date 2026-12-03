@@ -1,9 +1,9 @@
 // ==========================================================================
-// ROUTER — Universal Hash SPA Router (#/, #/kisi, #/quiz, #/nilai, #/admin)
+// ROUTER — Universal Hash SPA Router (#/, #/kisi, #/quiz, #/admin)
 // Aman di-refresh (F5) di mana pun (GitHub Pages, Cloudflare, maupun Live Server) tanpa 404!
 // ==========================================================================
 
-const VALID_PAGES = new Set(["home", "kisi", "quiz", "nilai", "admin"]);
+const VALID_PAGES = new Set(["home", "kisi", "quiz", "admin"]);
 
 export const IS_HASH_ROUTER = true;
 

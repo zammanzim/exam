@@ -3,9 +3,9 @@
 // ==========================================================================
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { slugNorm } from "./dom.js?cb=76";
-import { ENV } from "./env.js?cb=76";
-import { AdminVault, PageCache } from "./storage.js?cb=76";
+import { slugNorm } from "./dom.js?cb=77";
+import { ENV } from "./env.js?cb=77";
+import { AdminVault, PageCache } from "./storage.js?cb=77";
 
 export const supa = createClient(ENV.SUPABASE_URL, ENV.SUPABASE_ANON_KEY, {
   auth: {
@@ -121,59 +121,6 @@ export async function listAdminQuestions(subjectSlug = "") {
   const { data, error } = await query;
   if (error) throw error;
   return data || [];
-}
-
-// ---------- DATA RAPOR & LEADERBOARD NILAI ----------
-export async function getScoresReport({
-  testId = "asts",
-  classId = null,
-  viewerUserId = null,
-  viewerName = null,
-  viewerSlug = null,
-  adminViewAll = false,
-  force = false,
-  onFresh = null,
-} = {}) {
-  const token = AdminVault.getToken();
-  const cacheKey = `scores:${testId}:${classId || "auto"}:${viewerUserId || viewerName || "guest"}:${adminViewAll && token ? "adm" : "pub"}`;
-
-  const fetchRemote = async () => {
-    const { data, error } = await supa.rpc("exam_get_scores", {
-      p_test_id: testId,
-      p_class_id: classId !== null && classId !== "" ? Number(classId) : null,
-      p_viewer_user_id: viewerUserId || null,
-      p_viewer_name: viewerName || null,
-      p_viewer_slug: viewerSlug || null,
-      p_admin_token: token || null,
-      p_admin_view_all: Boolean(adminViewAll && token),
-    });
-    if (error) throw error;
-    return PageCache.write(cacheKey, data);
-  };
-
-  if (!force) {
-    const cached = PageCache.read(cacheKey);
-    if (cached) {
-      if (!cached.fresh) {
-        fetchRemote()
-          .then((fresh) => onFresh && onFresh(fresh))
-          .catch(() => {});
-      }
-      return cached.payload;
-    }
-  }
-  return fetchRemote();
-}
-
-export async function toggleStudentPrivacy(testId, userId, isPrivate) {
-  const { data, error } = await supa.rpc("exam_set_score_privacy", {
-    p_test_id: testId,
-    p_user_id: String(userId),
-    p_is_private: Boolean(isPrivate),
-  });
-  if (error) throw error;
-  PageCache.bust("scores:");
-  return data;
 }
 
 // ---------- AUTENTIKASI AKUN SUPER ADMIN & MUTASI STUDIO ADMIN ----------
