@@ -12,7 +12,7 @@
           location.replace("/" + h);
           return;
         }
-        var allowed = { kisi: 1, quiz: 1, nilai: 1, admin: 1 };
+        var allowed = { kisi: 1, quiz: 1, admin: 1 };
         var seg = p.split("/").pop().toLowerCase();
         var target = allowed[seg] ? "#/" + seg + q : "#/" + q;
         location.replace("/" + target);

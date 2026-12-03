@@ -2,7 +2,7 @@
 // STORAGE — Sesi Siswa/Super Admin, Token Persisten, Quiz & Cross-Page Cache
 // ==========================================================================
 
-import { ENV } from "./env.js?cb=76";
+import { ENV } from "./env.js?cb=77";
 
 function readJSON(store, key) {
   try {
@@ -326,22 +326,7 @@ export const StudyVault = {
   },
 };
 
-// ---------- 4. PREFERENSI TAMPILAN NILAI PRIBADI ----------
-export const ScorePrefs = {
-  getHidden(testId) {
-    const list = readJSON(localStorage, `nilai_myhide_${testId}`);
-    return Array.isArray(list) ? list : [];
-  },
-
-  toggleHidden(testId, subjKey) {
-    const cur = ScorePrefs.getHidden(testId);
-    const next = cur.includes(subjKey) ? cur.filter((x) => x !== subjKey) : [...cur, subjKey];
-    writeJSON(localStorage, `nilai_myhide_${testId}`, next);
-    return next;
-  },
-};
-
-// ---------- 5. CROSS-PAGE IN-MEMORY CACHE (SWR — selalu segar saat F5 / pindah tab) ----------
+// ---------- 4. CROSS-PAGE IN-MEMORY CACHE (SWR — selalu segar saat F5 / pindah tab) ----------
 const CACHE_PREFIX = "elearniz_cache_";
 const memCache = new Map();
 

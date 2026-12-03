@@ -3,12 +3,12 @@
 // Zero DOM Layout Reads & Zero Paint inside rAF Hold-Scrub Loop!
 // ==========================================================================
 
-import { logoutAdminSession } from "../core/api.js?cb=76";
-import { h, ic, mount } from "../core/dom.js?cb=76";
-import { ENV, pageUrl } from "../core/env.js?cb=76";
-import { navigate, navigateUrl } from "../core/router.js?cb=76";
-import { PageCache, StudentSession } from "../core/storage.js?cb=76";
-import { closeModal, notify, openModal } from "./dialog.js?cb=76";
+import { logoutAdminSession } from "../core/api.js?cb=77";
+import { h, ic, mount } from "../core/dom.js?cb=77";
+import { ENV, pageUrl } from "../core/env.js?cb=77";
+import { navigate, navigateUrl } from "../core/router.js?cb=77";
+import { PageCache, StudentSession } from "../core/storage.js?cb=77";
+import { closeModal, notify, openModal } from "./dialog.js?cb=77";
 
 let currentShellOpts = {
   activePage: "home",
@@ -582,7 +582,6 @@ function navLinksFor(slug) {
     { key: "home", label: "Beranda", short: "Beranda", icon: "fa-solid fa-id-badge", href: pageUrl("index") },
     { key: "kisi", label: "Kisi-Kisi", short: "Kisi", icon: "fa-solid fa-book-open-reader", href: pageUrl("kisi", clsParam) },
     { key: "quiz", label: "Latihan Soal", short: "Soal", icon: "fa-solid fa-pen-ruler", href: pageUrl("quiz", clsParam) },
-    { key: "nilai", label: "Rapor Nilai", short: "Nilai", icon: "fa-solid fa-ranking-star", href: pageUrl("nilai") },
   ];
   if (showAdminTab) {
     items.push({
@@ -848,7 +847,6 @@ function paintFooter() {
       { class: "footer-links" },
       h("a", { href: pageUrl("kisi", clsParam) }, "Kisi-Kisi"),
       h("a", { href: pageUrl("quiz", clsParam) }, "Latihan Soal"),
-      h("a", { href: pageUrl("nilai") }, "Nilai"),
       StudentSession.isSuperAdmin() ? h("a", { href: pageUrl("admin") }, "Studio Admin") : null
     )
   );
@@ -904,7 +902,7 @@ export function promptIdentityOnce() {
       null,
       "Kamu terdeteksi masuk sebagai ",
       h("strong", null, prof.name),
-      ". Pastikan ini benar namamu supaya nilai rapor pribadi tampil akurat."
+      ". Pastikan ini benar namamu supaya progres dan skor latihanmu tercatat akurat."
     ),
     actions: [
       {
