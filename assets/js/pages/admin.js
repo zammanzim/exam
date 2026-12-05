@@ -2,20 +2,21 @@
 // VIEW: STUDIO ADMIN — Otomatis Terbuka untuk Akun Super Admin (Tanpa PIN Gate!)
 // ==========================================================================
 
-import { renderAppShell } from "../components/navbar.js?cb=77";
-import { getActiveClasses, getClassBundle } from "../core/api.js?cb=77";
-import { h, ic, mount, renderSkeletons } from "../core/dom.js?cb=77";
-import { ENV, pageUrl } from "../core/env.js?cb=77";
-import { StudentSession } from "../core/storage.js?cb=77";
+import { renderAppShell } from "../components/navbar.js?cb=80";
+import { getActiveClasses, getClassBundle } from "../core/api.js?cb=80";
+import { h, ic, mount, renderSkeletons } from "../core/dom.js?cb=80";
+import { ENV, pageUrl } from "../core/env.js?cb=80";
+import { StudentSession } from "../core/storage.js?cb=80";
 import {
   mountGuruPanel,
   mountJadwalPanel,
   mountKisiPanel,
   mountMonitorPanel,
+  mountNilaiRequestsPanel,
   mountSoalPanel,
-} from "./admin-panels.js?cb=77";
+} from "./admin-panels.js?cb=80";
 
-export async function mountAdminView({ root, signal }) {
+export async function mountAdminView({ root, query, signal }) {
   let stopMonitor = null;
 
   const clearMonitor = () => {
@@ -88,7 +89,10 @@ export async function mountAdminView({ root, signal }) {
 
   const defaultCls = classes.find((c) => prof && c.slug === prof.slug) || classes[0];
   let currentClassId = Number(defaultCls.id);
-  let activeTab = "jadwal";
+  const initialTab = (query && query.get("tab")) || "jadwal";
+  let activeTab = ["jadwal", "kisi", "soal", "guru", "nilai_req", "monitor"].includes(initialTab)
+    ? initialTab
+    : "jadwal";
   const panelHost = h("div", { style: { marginTop: "16px" } });
 
   const classSelect = h(
@@ -109,6 +113,7 @@ export async function mountAdminView({ root, signal }) {
     { key: "kisi", icon: "fa-solid fa-book-open", label: "Kisi-Kisi & R2" },
     { key: "soal", icon: "fa-solid fa-list-check", label: "Bank Soal" },
     { key: "guru", icon: "fa-solid fa-chalkboard-user", label: "Guru Mapel" },
+    { key: "nilai_req", icon: "fa-solid fa-hand-sparkles", label: "Request Nilai" },
     { key: "monitor", icon: "fa-solid fa-tower-broadcast", label: "Live Monitor" },
   ];
 
@@ -142,6 +147,7 @@ export async function mountAdminView({ root, signal }) {
     else if (activeTab === "kisi") mountKisiPanel(panelHost, { classId: currentClassId, classes });
     else if (activeTab === "soal") mountSoalPanel(panelHost, { classId: currentClassId, classes });
     else if (activeTab === "guru") mountGuruPanel(panelHost, { classId: currentClassId });
+    else if (activeTab === "nilai_req") mountNilaiRequestsPanel(panelHost, { classes });
     else if (activeTab === "monitor") {
       stopMonitor = mountMonitorPanel(panelHost, { classes, subjects });
     }

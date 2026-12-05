@@ -2,19 +2,21 @@
 // APP — Entry Point Tunggal SPA e-learniz (Router + View Lifecycle Controller)
 // ==========================================================================
 
-import { closeModal } from "./components/dialog.js?cb=77";
-import { closeLightbox } from "./components/lightbox.js?cb=77";
-import { h, mount, renderSkeletons } from "./core/dom.js?cb=77";
-import { startRouter } from "./core/router.js?cb=77";
-import { mountAdminView } from "./pages/admin.js?cb=77";
-import { mountHomeView } from "./pages/home.js?cb=77";
-import { mountKisiView } from "./pages/kisi.js?cb=77";
-import { mountQuizView } from "./pages/quiz.js?cb=77";
+import { closeModal } from "./components/dialog.js?cb=80";
+import { closeLightbox } from "./components/lightbox.js?cb=80";
+import { h, mount, renderSkeletons } from "./core/dom.js?cb=80";
+import { startRouter } from "./core/router.js?cb=80";
+import { mountAdminView } from "./pages/admin.js?cb=80";
+import { mountHomeView } from "./pages/home.js?cb=80";
+import { mountKisiView } from "./pages/kisi.js?cb=80";
+import { mountNilaiView } from "./pages/nilai.js?cb=80";
+import { mountQuizView } from "./pages/quiz.js?cb=80";
 
 const VIEWS = {
   home: mountHomeView,
   kisi: mountKisiView,
   quiz: mountQuizView,
+  nilai: mountNilaiView,
   admin: mountAdminView,
 };
 
@@ -22,6 +24,7 @@ const DEFAULT_TITLES = {
   home: "Beranda • Portal Ujian e-learniz",
   kisi: "Jadwal & Kisi-Kisi • e-learniz",
   quiz: "Arena Latihan Soal • e-learniz",
+  nilai: "Nilai Pribadi • e-learniz",
   admin: "Studio Admin Ujian • e-learniz",
 };
 

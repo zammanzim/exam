@@ -2,8 +2,8 @@
 // VIEW: HOME — Kartu Peserta Aktif & Wizard Pilih Kelas/Akun (SPA)
 // ==========================================================================
 
-import { closeModal, notify, openModal } from "../components/dialog.js?cb=77";
-import { renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=77";
+import { closeModal, notify, openModal } from "../components/dialog.js?cb=80";
+import { renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=80";
 import {
   findClass,
   getActiveClasses,
@@ -11,12 +11,12 @@ import {
   loginSuperAdminAccount,
   logoutAdminSession,
   recordGuest,
-} from "../core/api.js?cb=77";
-import { extractMajorCode, h, ic, mount, renderSkeletons } from "../core/dom.js?cb=77";
-import { pageUrl } from "../core/env.js?cb=77";
-import { navigateUrl } from "../core/router.js?cb=77";
-import { StudentSession } from "../core/storage.js?cb=77";
-import { initPageTelemetry } from "../core/telemetry.js?cb=77";
+} from "../core/api.js?cb=80";
+import { extractMajorCode, h, ic, mount, renderSkeletons } from "../core/dom.js?cb=80";
+import { pageUrl } from "../core/env.js?cb=80";
+import { navigateUrl } from "../core/router.js?cb=80";
+import { StudentSession } from "../core/storage.js?cb=80";
+import { initPageTelemetry } from "../core/telemetry.js?cb=80";
 
 function isProtectedAccount(u) {
   if (!u) return false;
@@ -140,6 +140,12 @@ export async function mountHomeView({ root, query, signal }) {
                 ic("fa-solid fa-pen-ruler"),
                 h("div", null, h("div", null, "Latihan Soal"), h("small", { style: { color: "var(--ink-500)", fontWeight: "500" } }, "Simulasi & skor"))
               ),
+              h(
+                "a",
+                { class: "pass-tile", href: pageUrl("nilai") },
+                ic("fa-solid fa-chart-line"),
+                h("div", null, h("div", null, "Nilai Saya"), h("small", { style: { color: "var(--ink-500)", fontWeight: "500" } }, "Request nilai pribadi"))
+              ),
               isSuper
                 ? h(
                     "a",
@@ -222,7 +228,7 @@ export async function mountHomeView({ root, query, signal }) {
             null,
             h("span", { class: "eyebrow" }, ic("fa-solid fa-compass"), "Langkah Awal"),
             h("h1", { class: "page-title" }, "Portal Ujian & Belajar ", h("mark", null, "e-learniz")),
-            h("p", { class: "page-desc" }, "Pilih kelasmu terlebih dahulu, lalu hubungkan namamu agar jadwal, kisi-kisi, dan soal latihan langsung menyesuaikan.")
+            h("p", { class: "page-desc" }, "Pilih kelasmu terlebih dahulu, lalu hubungkan namamu agar jadwal, kisi-kisi, soal latihan, dan nilai pribadimu langsung menyesuaikan.")
           )
         ),
         h(
@@ -360,7 +366,7 @@ export async function mountHomeView({ root, query, signal }) {
           h(
             "p",
             { style: { fontSize: "0.86rem", color: "var(--ink-500)", marginBottom: "14px" } },
-            "Pilih namamu yang sesuai agar progres belajar dan latihan soalmu tersimpan dengan benar."
+            "Pilih namamu yang sesuai agar nilai pribadi dan progres latihan soalmu tersimpan dengan benar."
           ),
           searchWrap,
           listArea,

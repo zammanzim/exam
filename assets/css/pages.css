@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PAGES — Home, Kisi-Kisi, Quiz Arena & Admin Studio
+   PAGES — Home, Kisi-Kisi, Quiz Arena, Nilai Pribadi & Admin Studio
    ========================================================================== */
 
 /* ==========================================================================
@@ -1198,6 +1198,167 @@ a.sched-subj:hover {
   color: var(--ink-500);
   margin-top: 4px;
   line-height: 1.25;
+}
+
+/* ==========================================================================
+   4B. HALAMAN NILAI — OPT-IN REQUEST NILAI PRIBADI ("MAUU!") (#/nilai)
+   ========================================================================== */
+.nilai-optin-wrap {
+  max-width: 620px;
+  margin: 18px auto 32px;
+}
+
+.nilai-optin-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  border-top: 4px solid var(--gold-500);
+  border-radius: var(--r-lg);
+  padding: 36px 28px 30px;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+.nilai-optin-ico {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--navy-950), var(--navy-800));
+  color: var(--gold-400);
+  font-size: 1.68rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.nilai-optin-title {
+  font-size: clamp(1.3rem, 3.6vw, 1.62rem);
+  font-weight: 800;
+  color: var(--navy-950);
+  line-height: 1.28;
+  margin: 12px 0 10px;
+}
+
+.nilai-optin-desc {
+  font-size: 0.94rem;
+  color: var(--ink-500);
+  line-height: 1.65;
+  max-width: 470px;
+  margin: 0 auto 20px;
+}
+
+.nilai-optin-desc strong {
+  color: var(--navy-950);
+}
+
+.nilai-optin-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.nilai-optin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--r-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--navy-950);
+}
+
+.nilai-optin-chip i {
+  color: var(--gold-600);
+}
+
+.nilai-optin-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.nilai-mau-btn {
+  min-width: 220px;
+  padding: 14px 28px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.nilai-optin-who {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--ink-500);
+}
+
+.nilai-optin-who i {
+  color: var(--gold-600);
+}
+
+.nilai-optin-done {
+  padding: 18px 20px;
+  border-radius: var(--r-md);
+  background: var(--gold-100);
+  border: 1.5px solid var(--gold-500);
+  text-align: left;
+}
+
+.nilai-optin-done.is-ready {
+  background: var(--ok-100);
+  border-color: var(--ok-500);
+}
+
+.nilai-optin-done-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.96rem;
+  color: var(--navy-950);
+  margin-bottom: 6px;
+}
+
+.nilai-optin-done-head i {
+  color: var(--ok-700);
+}
+
+.nilai-optin-done p {
+  font-size: 0.85rem;
+  color: var(--ink-700, #374151);
+  line-height: 1.55;
+  margin-bottom: 6px;
+}
+
+.nilai-optin-done small {
+  font-size: 0.72rem;
+  color: var(--ink-500);
+}
+
+.nilai-optin-admin-link {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-soft);
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 520px) {
+  .nilai-optin-card {
+    padding: 26px 18px 24px;
+  }
+  .nilai-mau-btn {
+    width: 100%;
+  }
 }
 
 /* ==========================================================================
