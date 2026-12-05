@@ -3,7 +3,7 @@
 // ==========================================================================
 
 export const ENV = Object.freeze({
-  APP_VERSION: 80,
+  APP_VERSION: 82,
 
   SUPABASE_URL: "https://vttmwtlqzbbiaromohrp.supabase.co",
   SUPABASE_ANON_KEY:
@@ -77,7 +77,7 @@ export const ENV = Object.freeze({
   ]),
 });
 
-import { routeHref } from "./router.js?cb=80";
+import { routeHref } from "./router.js?cb=82";
 
 // Bangun URL rute SPA (otomatis #/... di Live Server lokal & clean path /... di Cloudflare Pages)
 export function pageUrl(page, params = {}) {

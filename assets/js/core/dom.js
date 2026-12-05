@@ -2,7 +2,7 @@
 // DOM — Declarative Element Factory, HTML Sanitizer, Schedule Utils & KaTeX
 // ==========================================================================
 
-import { ENV } from "./env.js?cb=80";
+import { ENV } from "./env.js?cb=82";
 
 export function h(tag, props = null, ...children) {
   const node = document.createElement(tag);

@@ -2,8 +2,8 @@
 // VIEW: HOME — Kartu Peserta Aktif & Wizard Pilih Kelas/Akun (SPA)
 // ==========================================================================
 
-import { closeModal, notify, openModal } from "../components/dialog.js?cb=80";
-import { renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=80";
+import { closeModal, notify, openModal } from "../components/dialog.js?cb=82";
+import { renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=82";
 import {
   findClass,
   getActiveClasses,
@@ -11,12 +11,12 @@ import {
   loginSuperAdminAccount,
   logoutAdminSession,
   recordGuest,
-} from "../core/api.js?cb=80";
-import { extractMajorCode, h, ic, mount, renderSkeletons } from "../core/dom.js?cb=80";
-import { pageUrl } from "../core/env.js?cb=80";
-import { navigateUrl } from "../core/router.js?cb=80";
-import { StudentSession } from "../core/storage.js?cb=80";
-import { initPageTelemetry } from "../core/telemetry.js?cb=80";
+} from "../core/api.js?cb=82";
+import { extractMajorCode, h, ic, mount, renderSkeletons } from "../core/dom.js?cb=82";
+import { pageUrl } from "../core/env.js?cb=82";
+import { navigateUrl } from "../core/router.js?cb=82";
+import { StudentSession } from "../core/storage.js?cb=82";
+import { initPageTelemetry } from "../core/telemetry.js?cb=82";
 
 function isProtectedAccount(u) {
   if (!u) return false;
@@ -144,7 +144,7 @@ export async function mountHomeView({ root, query, signal }) {
                 "a",
                 { class: "pass-tile", href: pageUrl("nilai") },
                 ic("fa-solid fa-chart-line"),
-                h("div", null, h("div", null, "Nilai Saya"), h("small", { style: { color: "var(--ink-500)", fontWeight: "500" } }, "Request nilai pribadi"))
+                h("div", null, h("div", null, "Nilai Saya"), h("small", { style: { color: "var(--ink-500)", fontWeight: "500" } }, "Nilai pribadi & tren"))
               ),
               isSuper
                 ? h(
