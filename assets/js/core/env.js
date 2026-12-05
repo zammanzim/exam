@@ -3,7 +3,7 @@
 // ==========================================================================
 
 export const ENV = Object.freeze({
-  APP_VERSION: 77,
+  APP_VERSION: 80,
 
   SUPABASE_URL: "https://vttmwtlqzbbiaromohrp.supabase.co",
   SUPABASE_ANON_KEY:
@@ -14,8 +14,52 @@ export const ENV = Object.freeze({
   R2_PRESIGN_URL: "https://exam-media-presign.nizzcuy.workers.dev/presign",
 
   DEFAULT_CLASS: "xrpl2",
+  KKM: 75,
   DAILY_SWITCH_LIMIT: 2,
   CACHE_TTL_MS: 15 * 1000,
+
+  EXAM_PERIOD_ORDER: Object.freeze(["psasi", "psts", "psat", "asts"]),
+
+  EXAMS: Object.freeze({
+    asts: { code: "ASTS", title: "Asesmen Sumatif Tengah Semester", term: "Kelas XI • Sem 1" },
+    psat: { code: "PSAT", title: "Penilaian Sumatif Akhir Tahun", term: "Kelas X • Sem 2" },
+    psts: { code: "PSTS", title: "Penilaian Sumatif Tengah Semester", term: "Kelas X • Sem 2" },
+    psasi: { code: "PSAS", title: "Penilaian Sumatif Akhir Semester", term: "Kelas X • Sem 1" },
+  }),
+
+  SUBJECTS_2026: Object.freeze({
+    pabp: "PABP",
+    pp: "Pendidikan Pancasila",
+    bindo: "B. Indonesia",
+    bing: "B. Inggris",
+    mtk: "Matematika",
+    sindo: "Sejarah Indonesia",
+    bjepang: "B. Jepang",
+    bsunda: "B. Sunda",
+    pjok: "PJOK",
+    kik: "KIK",
+    kk1: "KK 1",
+    kk2: "KK 2",
+    kk3: "KK 3",
+  }),
+
+  SUBJECTS_LEGACY: Object.freeze({
+    pabp: "PABP",
+    pp: "Pendidikan Pancasila",
+    bindo: "B. Indonesia",
+    bing: "B. Inggris",
+    mtk: "Matematika",
+    sejarah: "Sejarah",
+    bjepang: "B. Jepang",
+    bsunda: "B. Sunda",
+    senibudaya: "Seni Budaya",
+    informatika: "Informatika",
+    pjok: "PJOK",
+    proipas: "Proipas",
+    dasprog1: "DASPRO 1",
+    dasprog2: "DASPRO 2",
+    dasprog3: "DASPRO 3",
+  }),
 
   NON_EXAM_SLOTS: Object.freeze([
     "istirahat",
@@ -33,7 +77,7 @@ export const ENV = Object.freeze({
   ]),
 });
 
-import { routeHref } from "./router.js?cb=77";
+import { routeHref } from "./router.js?cb=80";
 
 // Bangun URL rute SPA (otomatis #/... di Live Server lokal & clean path /... di Cloudflare Pages)
 export function pageUrl(page, params = {}) {
