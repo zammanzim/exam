@@ -3,9 +3,9 @@
 // ==========================================================================
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { slugNorm } from "./dom.js?cb=80";
-import { ENV } from "./env.js?cb=80";
-import { AdminVault, PageCache } from "./storage.js?cb=80";
+import { slugNorm } from "./dom.js?cb=82";
+import { ENV } from "./env.js?cb=82";
+import { AdminVault, PageCache } from "./storage.js?cb=82";
 
 export const supa = createClient(ENV.SUPABASE_URL, ENV.SUPABASE_ANON_KEY, {
   auth: {
@@ -123,7 +123,62 @@ export async function listAdminQuestions(subjectSlug = "") {
   return data || [];
 }
 
-// ---------- REQUEST HALAMAN NILAI PRIBADI ("MAUU!") ----------
+// ---------- DATA NILAI PRIBADI & REQUEST OPT-IN ("MAUU!") ----------
+export async function getMyScores({
+  viewerUserId = null,
+  viewerName = null,
+  viewerSlug = null,
+  deviceKey = "",
+  targetUserId = null,
+  targetClassId = null,
+  adminShowHidden = false,
+  force = false,
+  onFresh = null,
+} = {}) {
+  const token = AdminVault.getToken();
+  const isAdmMode = Boolean(token && (targetUserId || adminShowHidden));
+  const cacheKey = `myscores:${viewerUserId || viewerName || deviceKey || "guest"}:${viewerSlug || ""}:${isAdmMode ? `adm:${targetUserId || ""}:${targetClassId || ""}:${adminShowHidden ? 1 : 0}` : "self"}`;
+
+  const fetchRemote = async () => {
+    const { data, error } = await supa.rpc("exam_get_my_scores", {
+      p_viewer_user_id: viewerUserId || null,
+      p_viewer_name: viewerName || null,
+      p_viewer_slug: viewerSlug || null,
+      p_device_key: deviceKey || null,
+      p_admin_token: token || null,
+      p_target_user_id: token && targetUserId ? String(targetUserId) : null,
+      p_target_class_id: token && targetClassId ? Number(targetClassId) : null,
+      p_admin_show_hidden: Boolean(token && adminShowHidden),
+    });
+    if (error) throw error;
+    return PageCache.write(cacheKey, data);
+  };
+
+  if (!force) {
+    const cached = PageCache.read(cacheKey);
+    if (cached) {
+      if (!cached.fresh) {
+        fetchRemote()
+          .then((fresh) => onFresh && onFresh(fresh))
+          .catch(() => {});
+      }
+      return cached.payload;
+    }
+  }
+  return fetchRemote();
+}
+
+export async function listAdminScoreStudents(classId) {
+  const token = AdminVault.getToken();
+  if (!token) throw new Error("Sesi Super Admin belum aktif.");
+  const { data, error } = await supa.rpc("exam_admin_list_score_students", {
+    p_admin_token: token,
+    p_class_id: Number(classId),
+  });
+  if (error) throw error;
+  return data || { class_id: Number(classId), students: [], hidden_by_test: {} };
+}
+
 export async function submitNilaiRequest({
   deviceKey = "",
   userId = "",
@@ -139,6 +194,7 @@ export async function submitNilaiRequest({
     p_class_name: String(className || ""),
   });
   if (error) throw error;
+  PageCache.bust("myscores:");
   return data;
 }
 
@@ -170,6 +226,7 @@ export async function adminNilaiRequests(action = "list", { id = null, status = 
     }
     throw error;
   }
+  if (action !== "list") PageCache.bust("myscores:");
   return data;
 }
 

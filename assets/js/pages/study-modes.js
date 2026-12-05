@@ -7,7 +7,7 @@
 // 5. Blitz Benar / Salah + Combo Streak
 // ==========================================================================
 
-import { notify } from "../components/dialog.js?cb=80";
+import { notify } from "../components/dialog.js?cb=82";
 import {
   cleanRichHTML,
   formatMs,
@@ -19,9 +19,9 @@ import {
   sanitizeRich,
   shuffleArray,
   typesetMath,
-} from "../core/dom.js?cb=80";
-import { StudyVault } from "../core/storage.js?cb=80";
-import { logStudyModeFinish, logStudyModeStart } from "../core/telemetry.js?cb=80";
+} from "../core/dom.js?cb=82";
+import { StudyVault } from "../core/storage.js?cb=82";
+import { logStudyModeFinish, logStudyModeStart } from "../core/telemetry.js?cb=82";
 
 // ---------- HELPER BINTANG PRIORITAS ----------
 export function buildStarButton(classSlug, subjSlug, qId, onChange = null) {

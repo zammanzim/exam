@@ -2,9 +2,9 @@
 // VIEW: KISI-KISI & JADWAL — Card Hub Mata Pelajaran & Halaman Baca Detail
 // ==========================================================================
 
-import { renderMediaAttachments } from "../components/lightbox.js?cb=80";
-import { promptIdentityOnce, renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=80";
-import { getClassBundle } from "../core/api.js?cb=80";
+import { renderMediaAttachments } from "../components/lightbox.js?cb=82";
+import { promptIdentityOnce, renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=82";
+import { getClassBundle } from "../core/api.js?cb=82";
 import {
   cleanRichHTML,
   h,
@@ -15,11 +15,11 @@ import {
   slugNorm,
   sortKisiBySchedule,
   typesetMath,
-} from "../core/dom.js?cb=80";
-import { ENV, pageUrl } from "../core/env.js?cb=80";
-import { StudentSession } from "../core/storage.js?cb=80";
-import { initPageTelemetry, logStudyModeStart } from "../core/telemetry.js?cb=80";
-import { enhanceClozeContainer } from "./study-modes.js?cb=80";
+} from "../core/dom.js?cb=82";
+import { ENV, pageUrl } from "../core/env.js?cb=82";
+import { StudentSession } from "../core/storage.js?cb=82";
+import { initPageTelemetry, logStudyModeStart } from "../core/telemetry.js?cb=82";
+import { enhanceClozeContainer } from "./study-modes.js?cb=82";
 
 function isSubjectMatch(a, b) {
   if (!a || !b) return false;

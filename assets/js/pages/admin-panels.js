@@ -2,14 +2,14 @@
 // ADMIN PANELS — 6 Modul Kerja Studio Admin (Jadwal, Kisi, Soal, Guru, Request Nilai, Live)
 // ==========================================================================
 
-import { notify } from "../components/dialog.js?cb=80";
+import { notify } from "../components/dialog.js?cb=82";
 import {
   buildRichEditor,
   buildUploadZone,
   removeFileFromR2,
   uploadFileToR2,
-} from "../components/editor.js?cb=80";
-import { readableFileName } from "../components/lightbox.js?cb=80";
+} from "../components/editor.js?cb=82";
+import { readableFileName } from "../components/lightbox.js?cb=82";
 import {
   adminNilaiRequests,
   getClassBundle,
@@ -17,8 +17,9 @@ import {
   listAdminQuestions,
   runAdminMutation,
   watchLiveActivity,
-} from "../core/api.js?cb=80";
-import { h, ic, isNoiseSlot, mount, renderSkeletons, sortKisiBySchedule } from "../core/dom.js?cb=80";
+} from "../core/api.js?cb=82";
+import { h, ic, isNoiseSlot, mount, renderSkeletons, sortKisiBySchedule } from "../core/dom.js?cb=82";
+import { pageUrl } from "../core/env.js?cb=82";
 
 const DAYS_ALL = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
@@ -1191,7 +1192,11 @@ export async function mountNilaiRequestsPanel(host, { classes = [] } = {}) {
                         const nextStatus = isDone ? "pending" : "done";
                         try {
                           await adminNilaiRequests("set_status", { id: r.id, status: nextStatus });
-                          notify(nextStatus === "done" ? `${r.name} ditandai selesai.` : `${r.name} dikembalikan ke menunggu.`);
+                          notify(
+                            nextStatus === "done"
+                              ? `${r.name} ditandai selesai — halaman nilai pribadinya kini otomatis terbuka!`
+                              : `${r.name} dikembalikan ke status menunggu.`
+                          );
                           await loadRequests();
                         } catch (err) {
                           notify(err.message || "Gagal memperbarui status.", true);
@@ -1201,6 +1206,17 @@ export async function mountNilaiRequestsPanel(host, { classes = [] } = {}) {
                     ic(isDone ? "fa-solid fa-rotate-left" : "fa-solid fa-check"),
                     isDone ? "Pending" : "Selesai"
                   ),
+                  r.user_id
+                    ? h(
+                        "a",
+                        {
+                          class: "btn btn-sm btn-outline",
+                          title: "Preview halaman nilai pribadi siswa ini",
+                          href: pageUrl("nilai", { preview_uid: r.user_id }),
+                        },
+                        ic("fa-solid fa-eye")
+                      )
+                    : null,
                   h(
                     "button",
                     {
@@ -1284,7 +1300,7 @@ export async function mountNilaiRequestsPanel(host, { classes = [] } = {}) {
             "div",
             null,
             h("h2", { style: { fontSize: "1.06rem", fontWeight: "800" } }, ic("fa-solid fa-hand-sparkles"), " Daftar Siswa yang Pencet \"Mauu!\""),
-            h("p", { style: { fontSize: "0.8rem", color: "var(--ink-500)", marginTop: "2px" } }, "Data siswa yang meminta dibuatkan halaman nilai pribadi dari halaman #/nilai.")
+            h("p", { style: { fontSize: "0.8rem", color: "var(--ink-500)", marginTop: "2px" } }, "Klik \"Selesai\" agar halaman nilai pribadi siswa tersebut langsung terbuka otomatis saat mereka membuka #/nilai.")
           ),
           h(
             "div",
