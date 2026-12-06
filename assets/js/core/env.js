@@ -18,9 +18,10 @@ export const ENV = Object.freeze({
   DAILY_SWITCH_LIMIT: 2,
   CACHE_TTL_MS: 15 * 1000,
 
-  EXAM_PERIOD_ORDER: Object.freeze(["psasi", "psts", "psat", "asts"]),
+  EXAM_PERIOD_ORDER: Object.freeze(["psasi", "psts", "psat", "asts", "asas"]),
 
   EXAMS: Object.freeze({
+    asas: { code: "ASAS", title: "Asesmen Sumatif Akhir Semester", term: "Kelas XI • Sem 1" },
     asts: { code: "ASTS", title: "Asesmen Sumatif Tengah Semester", term: "Kelas XI • Sem 1" },
     psat: { code: "PSAT", title: "Penilaian Sumatif Akhir Tahun", term: "Kelas X • Sem 2" },
     psts: { code: "PSTS", title: "Penilaian Sumatif Tengah Semester", term: "Kelas X • Sem 2" },

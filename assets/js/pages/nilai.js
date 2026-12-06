@@ -18,27 +18,27 @@ import { navigate, syncRouteParams } from "../core/router.js?cb=82";
 import { ScoreMaskPrefs, StudentSession } from "../core/storage.js?cb=82";
 import { getDeviceKey, initPageTelemetry } from "../core/telemetry.js?cb=82";
 
-const PERIOD_CHRONO = ENV.EXAM_PERIOD_ORDER || ["psasi", "psts", "psat", "asts"];
+const PERIOD_CHRONO = ENV.EXAM_PERIOD_ORDER || ["psasi", "psts", "psat", "asts", "asas"];
 const PERIOD_NEWEST_FIRST = [...PERIOD_CHRONO].reverse();
 const VALID_TABS = new Set(["rapor", "tren", "simulasi"]);
 
 const COMMON_COMPARE_ROWS = [
-  { label: "PABP", keys: { psasi: "pabp", psts: "pabp", psat: "pabp", asts: "pabp" } },
-  { label: "Pendidikan Pancasila", keys: { psasi: "pp", psts: "pp", psat: "pp", asts: "pp" } },
-  { label: "B. Indonesia", keys: { psasi: "bindo", psts: "bindo", psat: "bindo", asts: "bindo" } },
-  { label: "B. Inggris", keys: { psasi: "bing", psts: "bing", psat: "bing", asts: "bing" } },
-  { label: "Matematika", keys: { psasi: "mtk", psts: "mtk", psat: "mtk", asts: "mtk" } },
-  { label: "Sejarah / Sindo", keys: { psasi: "sejarah", psts: "sejarah", psat: "sejarah", asts: "sindo" } },
-  { label: "B. Jepang", keys: { psasi: "bjepang", psts: "bjepang", psat: "bjepang", asts: "bjepang" } },
-  { label: "B. Sunda", keys: { psasi: "bsunda", psts: "bsunda", psat: "bsunda", asts: "bsunda" } },
-  { label: "PJOK", keys: { psasi: "pjok", psts: "pjok", psat: "pjok", asts: "pjok" } },
+  { label: "PABP", keys: { psasi: "pabp", psts: "pabp", psat: "pabp", asts: "pabp", asas: "pabp" } },
+  { label: "Pendidikan Pancasila", keys: { psasi: "pp", psts: "pp", psat: "pp", asts: "pp", asas: "pp" } },
+  { label: "B. Indonesia", keys: { psasi: "bindo", psts: "bindo", psat: "bindo", asts: "bindo", asas: "bindo" } },
+  { label: "B. Inggris", keys: { psasi: "bing", psts: "bing", psat: "bing", asts: "bing", asas: "bing" } },
+  { label: "Matematika", keys: { psasi: "mtk", psts: "mtk", psat: "mtk", asts: "mtk", asas: "mtk" } },
+  { label: "Sejarah / Sindo", keys: { psasi: "sejarah", psts: "sejarah", psat: "sejarah", asts: "sindo", asas: "sindo" } },
+  { label: "B. Jepang", keys: { psasi: "bjepang", psts: "bjepang", psat: "bjepang", asts: "bjepang", asas: "bjepang" } },
+  { label: "B. Sunda", keys: { psasi: "bsunda", psts: "bsunda", psat: "bsunda", asts: "bsunda", asas: "bsunda" } },
+  { label: "PJOK", keys: { psasi: "pjok", psts: "pjok", psat: "pjok", asts: "pjok", asas: "pjok" } },
 ];
 
 const EXTRA_COMPARE_ROWS = [
-  { label: "KIK", group: "XI", keys: { asts: "kik" } },
-  { label: "KK 1", group: "XI", keys: { asts: "kk1" } },
-  { label: "KK 2", group: "XI", keys: { asts: "kk2" } },
-  { label: "KK 3", group: "XI", keys: { asts: "kk3" } },
+  { label: "KIK", group: "XI", keys: { asts: "kik", asas: "kik" } },
+  { label: "KK 1", group: "XI", keys: { asts: "kk1", asas: "kk1" } },
+  { label: "KK 2", group: "XI", keys: { asts: "kk2", asas: "kk2" } },
+  { label: "KK 3", group: "XI", keys: { asts: "kk3", asas: "kk3" } },
   { label: "Seni Budaya", group: "X", keys: { psasi: "senibudaya", psts: "senibudaya", psat: "senibudaya" } },
   { label: "Informatika", group: "X", keys: { psasi: "informatika", psts: "informatika", psat: "informatika" } },
   { label: "Proipas", group: "X", keys: { psasi: "proipas", psts: "proipas", psat: "proipas" } },
@@ -48,7 +48,7 @@ const EXTRA_COMPARE_ROWS = [
 ];
 
 function subjectDictFor(periodId) {
-  return periodId === "asts" ? ENV.SUBJECTS_2026 : ENV.SUBJECTS_LEGACY;
+  return periodId === "asts" || periodId === "asas" ? ENV.SUBJECTS_2026 : ENV.SUBJECTS_LEGACY;
 }
 
 function subjectLabel(periodId, key) {
@@ -161,7 +161,7 @@ export async function mountNilaiView({ root, query, signal }) {
 
   const syncUrl = () => {
     syncRouteParams({
-      id: activePeriod && activePeriod !== "asts" ? activePeriod : null,
+      id: activePeriod && activePeriod !== PERIOD_NEWEST_FIRST[0] ? activePeriod : null,
       tab: activeTab && activeTab !== "rapor" ? activeTab : null,
       preview_uid: adminPreviewUserId || null,
       preview_cid: adminPreviewClassId || null,
@@ -203,7 +203,7 @@ export async function mountNilaiView({ root, query, signal }) {
     for (const pid of PERIOD_NEWEST_FIRST) {
       if (getPeriodObj(pid).has_data) return pid;
     }
-    return "asts";
+    return PERIOD_NEWEST_FIRST[0] || "asas";
   };
 
   const updateShellForPayload = () => {
@@ -1168,7 +1168,7 @@ export async function mountNilaiView({ root, query, signal }) {
           "div",
           null,
           h("h2", null, ic("fa-solid fa-chart-line"), "Tren Rata-Rata Pribadi"),
-          h("p", null, "Perkembangan nilai rata-ratamu dari periode terlama hingga terbaru (PSAS → PSTS → PSAT → ASTS).")
+          h("p", null, "Perkembangan nilai rata-ratamu dari periode terlama hingga terbaru (PSAS → PSTS → PSAT → ASTS → ASAS).")
         ),
         overallDelta !== null
           ? h(
@@ -1842,7 +1842,7 @@ export async function mountNilaiView({ root, query, signal }) {
       adminPreviewClassId ||
       (payload.student && payload.student.class_id) ||
       classes[0].id;
-    let selTest = activePeriod || "asts";
+    let selTest = activePeriod || PERIOD_NEWEST_FIRST[0] || "asas";
     let hiddenByTest = {};
     let checkboxes = [];
 
