@@ -3,20 +3,20 @@
 // 100% pure nilai sendiri (tanpa peringkat, tanpa nilai kelas, tanpa dokumen kelas)
 // ==========================================================================
 
-import { closeModal, notify, openModal } from "../components/dialog.js?cb=82";
-import { promptIdentityOnce, renderAppShell } from "../components/navbar.js?cb=82";
+import { closeModal, notify, openModal } from "../components/dialog.js?cb=83";
+import { promptIdentityOnce, renderAppShell } from "../components/navbar.js?cb=83";
 import {
   getActiveClasses,
   getMyScores,
   listAdminScoreStudents,
   runAdminMutation,
   submitNilaiRequest,
-} from "../core/api.js?cb=82";
-import { h, ic, mount, renderSkeletons } from "../core/dom.js?cb=82";
-import { ENV, pageUrl } from "../core/env.js?cb=82";
-import { navigate, syncRouteParams } from "../core/router.js?cb=82";
-import { ScoreMaskPrefs, StudentSession } from "../core/storage.js?cb=82";
-import { getDeviceKey, initPageTelemetry } from "../core/telemetry.js?cb=82";
+} from "../core/api.js?cb=83";
+import { h, ic, mount, renderSkeletons } from "../core/dom.js?cb=83";
+import { ENV, pageUrl } from "../core/env.js?cb=83";
+import { navigate, syncRouteParams } from "../core/router.js?cb=83";
+import { ScoreMaskPrefs, StudentSession } from "../core/storage.js?cb=83";
+import { getDeviceKey, initPageTelemetry } from "../core/telemetry.js?cb=83";
 
 const PERIOD_CHRONO = ENV.EXAM_PERIOD_ORDER || ["psasi", "psts", "psat", "asts", "asas"];
 const PERIOD_NEWEST_FIRST = [...PERIOD_CHRONO].reverse();
