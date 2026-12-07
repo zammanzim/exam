@@ -3,20 +3,20 @@
 // 100% pure nilai sendiri (tanpa peringkat, tanpa nilai kelas, tanpa dokumen kelas)
 // ==========================================================================
 
-import { closeModal, notify, openModal } from "../components/dialog.js?cb=83";
-import { promptIdentityOnce, renderAppShell } from "../components/navbar.js?cb=83";
+import { closeModal, notify, openModal } from "../components/dialog.js?cb=85";
+import { promptIdentityOnce, renderAppShell } from "../components/navbar.js?cb=85";
 import {
   getActiveClasses,
   getMyScores,
   listAdminScoreStudents,
   runAdminMutation,
   submitNilaiRequest,
-} from "../core/api.js?cb=83";
-import { h, ic, mount, renderSkeletons } from "../core/dom.js?cb=83";
-import { ENV, pageUrl } from "../core/env.js?cb=83";
-import { navigate, syncRouteParams } from "../core/router.js?cb=83";
-import { ScoreMaskPrefs, StudentSession } from "../core/storage.js?cb=83";
-import { getDeviceKey, initPageTelemetry } from "../core/telemetry.js?cb=83";
+} from "../core/api.js?cb=85";
+import { h, ic, mount, renderSkeletons } from "../core/dom.js?cb=85";
+import { ENV, pageUrl } from "../core/env.js?cb=85";
+import { navigate, syncRouteParams } from "../core/router.js?cb=85";
+import { ScoreMaskPrefs, StudentSession } from "../core/storage.js?cb=85";
+import { getDeviceKey, initPageTelemetry } from "../core/telemetry.js?cb=85";
 
 const PERIOD_CHRONO = ENV.EXAM_PERIOD_ORDER || ["psasi", "psts", "psat", "asts", "asas"];
 const PERIOD_NEWEST_FIRST = [...PERIOD_CHRONO].reverse();
@@ -839,7 +839,7 @@ export async function mountNilaiView({ root, query, signal }) {
 
     const filterToolbar = h(
       "div",
-      { class: "nilai-list-toolbar" },
+      { class: "nilai-sheet-controls" },
       h(
         "div",
         { class: "nilai-filter-pills" },
@@ -910,71 +910,167 @@ export async function mountNilaiView({ root, query, signal }) {
               : "Data rekap nilai ujian untuk akun atau kelas ini belum masuk ke database."
           )
         )
-      : !sorted.length
-        ? h("div", { class: "empty-box" }, "Tidak ada mata pelajaran pada filter ini.")
-        : h(
+      : h(
+          "section",
+          { class: "nilai-sheet" },
+          h(
             "div",
-            { class: "nilai-subject-list" },
-            sorted.map((r) => {
-              const sm = scoreMeta(r.val);
-              const pct = r.val !== null ? Math.max(0, Math.min(100, r.val)) : 0;
-              return h(
+            { class: "nilai-sheet-head" },
+            h(
+              "div",
+              { class: "nilai-sheet-title-wrap" },
+              h("h2", null, ic("fa-solid fa-table-list"), `Daftar Nilai ${meta.code}`),
+              h("span", { class: "nilai-sheet-sub mono" }, `KKM ${ENV.KKM} • ${po.filled_count}/${po.visible_count} terisi`)
+            ),
+            filterToolbar
+          ),
+          !sorted.length
+            ? h("div", { class: "empty-box", style: { margin: "14px" } }, "Tidak ada mata pelajaran pada filter ini.")
+            : h(
                 "div",
-                { class: `nilai-subj-row${r.val !== null && r.val < ENV.KKM ? " is-remedial" : ""}` },
+                { class: "table-scroll" },
                 h(
-                  "div",
-                  { class: "nilai-subj-main" },
+                  "table",
+                  { class: "nilai-rapor-table" },
                   h(
-                    "div",
-                    { class: "nilai-subj-head" },
-                    h("span", { class: "nilai-subj-name" }, r.label),
-                    r.hiddenByAdmin
-                      ? h("span", { class: "badge badge-err" }, "Disembunyikan Admin")
-                      : null,
-                    h("span", { class: `badge ${sm.badgeCls}` }, r.masked && r.val !== null ? "Disensor" : sm.label)
+                    "thead",
+                    null,
+                    h(
+                      "tr",
+                      null,
+                      h("th", { class: "col-no" }, "#"),
+                      h("th", { class: "col-mapel" }, "Mata Pelajaran"),
+                      h("th", { class: "col-bar" }, "Capaian"),
+                      h("th", { class: "col-status" }, "Status"),
+                      h("th", { class: "col-score" }, "Nilai")
+                    )
                   ),
                   h(
-                    "div",
-                    { class: "nilai-meter-track", title: `KKM ${ENV.KKM}` },
-                    h("div", {
-                      class: `nilai-meter-fill ${sm.barCls}`,
-                      style: { width: r.masked ? "0%" : `${pct}%` },
-                    }),
-                    h("span", { class: "nilai-kkm-tick", style: { left: `${ENV.KKM}%` } })
-                  )
-                ),
-                h(
-                  "div",
-                  { class: "nilai-subj-score-col" },
-                  h(
-                    "span",
-                    { class: `nilai-subj-num mono ${sm.barCls}` },
-                    r.masked && r.val !== null ? "••" : fmtScore(r.val)
+                    "tbody",
+                    null,
+                    sorted.map((r, pos) => {
+                      const sm = scoreMeta(r.val);
+                      const pct = r.val !== null ? Math.max(0, Math.min(100, r.val)) : 0;
+                      const isRem = r.val !== null && r.val < ENV.KKM;
+                      return h(
+                        "tr",
+                        { class: isRem ? "is-remedial" : "" },
+                        h("td", { class: "col-no mono" }, String(pos + 1).padStart(2, "0")),
+                        h(
+                          "td",
+                          { class: "col-mapel" },
+                          h(
+                            "div",
+                            { class: "nilai-tbl-mapel" },
+                            h("span", { class: "nilai-tbl-name" }, r.label),
+                            r.hiddenByAdmin
+                              ? h("span", { class: "badge badge-err" }, "Terkunci Admin")
+                              : null
+                          )
+                        ),
+                        h(
+                          "td",
+                          { class: "col-bar" },
+                          h(
+                            "div",
+                            { class: "nilai-tbl-meter", title: `KKM ${ENV.KKM}` },
+                            h("div", {
+                              class: `nilai-meter-fill ${sm.barCls}`,
+                              style: { width: r.masked ? "0%" : `${pct}%` },
+                            }),
+                            h("span", { class: "nilai-kkm-tick", style: { left: `${ENV.KKM}%` } })
+                          )
+                        ),
+                        h(
+                          "td",
+                          { class: "col-status" },
+                          h(
+                            "span",
+                            { class: `nilai-status-pill ${sm.barCls}` },
+                            h("span", { class: "nilai-status-dot" }),
+                            r.masked && r.val !== null ? "Disensor" : sm.label
+                          )
+                        ),
+                        h(
+                          "td",
+                          { class: "col-score" },
+                          h(
+                            "div",
+                            { class: "nilai-tbl-score-wrap" },
+                            h(
+                              "span",
+                              { class: `nilai-tbl-score mono ${sm.barCls}` },
+                              r.masked && r.val !== null ? "••" : fmtScore(r.val)
+                            ),
+                            r.val !== null
+                              ? h(
+                                  "button",
+                                  {
+                                    type: "button",
+                                    class: "nilai-mask-btn is-compact",
+                                    title: r.masked ? "Tampilkan nilai di layar" : "Sembunyikan sementara di layar",
+                                    onClick: () => {
+                                      if (maskAllOnScreen) {
+                                        maskAllOnScreen = false;
+                                        renderPage();
+                                        return;
+                                      }
+                                      ScoreMaskPrefs.toggleMasked(activePeriod, r.key);
+                                      renderRaporTab(bodyHost);
+                                    },
+                                  },
+                                  ic(r.masked ? "fa-solid fa-eye" : "fa-regular fa-eye-slash")
+                                )
+                              : h("span", { class: "nilai-mask-spacer is-compact" })
+                          )
+                        )
+                      );
+                    })
                   ),
-                  r.val !== null
-                    ? h(
-                        "button",
-                        {
-                          type: "button",
-                          class: "nilai-mask-btn",
-                          title: r.masked ? "Tampilkan nilai di layar" : "Sembunyikan sementara di layar",
-                          onClick: () => {
-                            if (maskAllOnScreen) {
-                              maskAllOnScreen = false;
-                              renderPage();
-                              return;
-                            }
-                            ScoreMaskPrefs.toggleMasked(activePeriod, r.key);
-                            renderRaporTab(bodyHost);
-                          },
-                        },
-                        ic(r.masked ? "fa-solid fa-eye" : "fa-regular fa-eye-slash")
+                  h(
+                    "tfoot",
+                    null,
+                    h(
+                      "tr",
+                      { class: "nilai-tbl-foot" },
+                      h("td", { class: "col-no mono" }, "Σ"),
+                      h(
+                        "td",
+                        { class: "col-mapel" },
+                        h(
+                          "div",
+                          { class: "nilai-tbl-foot-left" },
+                          h("strong", null, `Rata-Rata ${meta.code}`),
+                          h("span", { class: "nilai-tbl-foot-meta" }, `${po.pass_count}/${po.filled_count} tuntas KKM`)
+                        )
+                      ),
+                      h("td", { class: "col-bar" }),
+                      h(
+                        "td",
+                        { class: "col-status" },
+                        deltaAvg !== null
+                          ? h(
+                              "span",
+                              { class: `nilai-delta mono ${deltaAvg > 0 ? "is-up" : deltaAvg < 0 ? "is-down" : "is-flat"}` },
+                              `${deltaAvg > 0 ? "▲ +" : deltaAvg < 0 ? "▼ " : "= "}${deltaAvg.toFixed(2)}`
+                            )
+                          : null
+                      ),
+                      h(
+                        "td",
+                        { class: "col-score" },
+                        h(
+                          "div",
+                          { class: "nilai-tbl-score-wrap" },
+                          h("strong", { class: "nilai-tbl-avg mono" }, maskAllOnScreen ? "••.••" : fmtAvg(po.average)),
+                          h("span", { class: "nilai-mask-spacer is-compact" })
+                        )
                       )
-                    : h("span", { class: "nilai-mask-spacer" })
+                    )
+                  )
                 )
-              );
-            })
-          );
+              )
+        );
 
     const hiddenCount = (po.hidden_subjects || []).length;
     const footerNote = h(
@@ -990,7 +1086,7 @@ export async function mountNilaiView({ root, query, signal }) {
       )
     );
 
-    mount(bodyHost, buildPeriodSwitcher(), kpiGrid, filterToolbar, listEl, footerNote);
+    mount(bodyHost, buildPeriodSwitcher(), kpiGrid, listEl, footerNote);
   }
 
   // ==========================================================================

@@ -3,9 +3,9 @@
 // ==========================================================================
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { slugNorm } from "./dom.js?cb=83";
-import { ENV } from "./env.js?cb=83";
-import { AdminVault, PageCache } from "./storage.js?cb=83";
+import { slugNorm } from "./dom.js?cb=85";
+import { ENV } from "./env.js?cb=85";
+import { AdminVault, PageCache } from "./storage.js?cb=85";
 
 export const supa = createClient(ENV.SUPABASE_URL, ENV.SUPABASE_ANON_KEY, {
   auth: {
