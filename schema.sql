@@ -164,10 +164,9 @@ CREATE INDEX IF NOT EXISTS exam_events_created_idx ON public.exam_events (create
 -- - public.exam_admin_mutate(p_token, p_op, p_payload)
 -- - public.exam_class_bundle(p_class)
 -- - public.exam_directory(p_exam_class_id)
--- - public.exam_get_my_scores(...) (khusus nilai pribadi; terkunci hingga status='done' di exam_nilai_requests, tanpa rank & tanpa data kelas)
+-- - public.exam_get_my_scores(...) (khusus nilai pribadi; langsung terbuka untuk siswa terhubung, tanpa rank & tanpa data kelas)
 -- - public.exam_admin_list_score_students(p_admin_token, p_class_id) (khusus Super Admin)
--- - public.exam_request_nilai(...) / exam_check_nilai_request(...) / exam_admin_nilai_requests(...) (tabel public.exam_nilai_requests)
--- (Implementasi dasar sudah terpasang melalui migrasi exam_v2_relations_rls_and_rpcs, exam_personal_scores_only, exam_nilai_requests_optin & exam_nilai_approval_gate)
+-- (Implementasi dasar sudah terpasang melalui migrasi exam_v2_relations_rls_and_rpcs, exam_personal_scores_only & exam_nilai_open_all_personal)
 
 -- ---------- 5. PROTEKSI PASSWORD AKUN SUPER ADMIN & AKSES OTOMATIS STUDIO ADMIN ----------
 CREATE OR REPLACE FUNCTION public.exam_directory(p_exam_class_id bigint)

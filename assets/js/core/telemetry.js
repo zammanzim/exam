@@ -2,9 +2,9 @@
 // TELEMETRY — Presence Heartbeat 30 Detik & Log Aktivitas Siswa
 // ==========================================================================
 
-import { supa } from "./api.js?cb=85";
-import { parseCurrentRoute } from "./router.js?cb=85";
-import { QuizVault, StudentSession } from "./storage.js?cb=85";
+import { supa } from "./api.js?cb=87";
+import { parseCurrentRoute } from "./router.js?cb=87";
+import { QuizVault, StudentSession } from "./storage.js?cb=87";
 
 let cachedDeviceId = null;
 let hbInterval = null;

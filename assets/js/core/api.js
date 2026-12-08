@@ -3,9 +3,9 @@
 // ==========================================================================
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { slugNorm } from "./dom.js?cb=85";
-import { ENV } from "./env.js?cb=85";
-import { AdminVault, PageCache } from "./storage.js?cb=85";
+import { slugNorm } from "./dom.js?cb=87";
+import { ENV } from "./env.js?cb=87";
+import { AdminVault, PageCache } from "./storage.js?cb=87";
 
 export const supa = createClient(ENV.SUPABASE_URL, ENV.SUPABASE_ANON_KEY, {
   auth: {
@@ -123,7 +123,7 @@ export async function listAdminQuestions(subjectSlug = "") {
   return data || [];
 }
 
-// ---------- DATA NILAI PRIBADI & REQUEST OPT-IN ("MAUU!") ----------
+// ---------- DATA NILAI PRIBADI (KHUSUS AKUN SENDIRI / PREVIEW SUPER ADMIN) ----------
 export async function getMyScores({
   viewerUserId = null,
   viewerName = null,
@@ -177,57 +177,6 @@ export async function listAdminScoreStudents(classId) {
   });
   if (error) throw error;
   return data || { class_id: Number(classId), students: [], hidden_by_test: {} };
-}
-
-export async function submitNilaiRequest({
-  deviceKey = "",
-  userId = "",
-  name = "",
-  classSlug = "",
-  className = "",
-} = {}) {
-  const { data, error } = await supa.rpc("exam_request_nilai", {
-    p_device_key: String(deviceKey || ""),
-    p_user_id: String(userId || ""),
-    p_name: String(name || "").trim(),
-    p_class_slug: String(classSlug || ""),
-    p_class_name: String(className || ""),
-  });
-  if (error) throw error;
-  PageCache.bust("myscores:");
-  return data;
-}
-
-export async function checkMyNilaiRequest({ deviceKey = "", userId = "" } = {}) {
-  const { data, error } = await supa.rpc("exam_check_nilai_request", {
-    p_device_key: String(deviceKey || ""),
-    p_user_id: String(userId || ""),
-  });
-  if (error) throw error;
-  return data || { requested: false, request: null };
-}
-
-export async function adminNilaiRequests(action = "list", { id = null, status = null } = {}) {
-  const token = AdminVault.getToken();
-  if (!token) {
-    AdminVault.clear();
-    throw new Error("Akses Super Admin belum aktif. Silakan masuk ulang di Beranda.");
-  }
-  const { data, error } = await supa.rpc("exam_admin_nilai_requests", {
-    p_admin_token: token,
-    p_action: action,
-    p_id: id !== null && id !== undefined ? Number(id) : null,
-    p_status: status || null,
-  });
-  if (error) {
-    if (error.code === "42501" || String(error.message || "").includes("Akses ditolak")) {
-      AdminVault.clear();
-      throw new Error("Token Super Admin kedaluwarsa. Silakan masuk ulang di Beranda.");
-    }
-    throw error;
-  }
-  if (action !== "list") PageCache.bust("myscores:");
-  return data;
 }
 
 // ---------- AUTENTIKASI AKUN SUPER ADMIN & MUTASI STUDIO ADMIN ----------

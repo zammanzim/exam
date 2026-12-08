@@ -1,22 +1,20 @@
 // ==========================================================================
-// VIEW: NILAI PRIBADI — Gate Opt-In ("Mauu!") → Otomatis Terbuka Saat Admin Tandai Selesai
+// VIEW: NILAI PRIBADI — Rapor Sendiri, Tren Antar Periode & Simulasi Target
 // 100% pure nilai sendiri (tanpa peringkat, tanpa nilai kelas, tanpa dokumen kelas)
 // ==========================================================================
 
-import { closeModal, notify, openModal } from "../components/dialog.js?cb=85";
-import { promptIdentityOnce, renderAppShell } from "../components/navbar.js?cb=85";
+import { closeModal, notify, openModal } from "../components/dialog.js?cb=87";
+import { promptIdentityOnce, renderAppShell } from "../components/navbar.js?cb=87";
 import {
-  getActiveClasses,
   getMyScores,
   listAdminScoreStudents,
   runAdminMutation,
-  submitNilaiRequest,
-} from "../core/api.js?cb=85";
-import { h, ic, mount, renderSkeletons } from "../core/dom.js?cb=85";
-import { ENV, pageUrl } from "../core/env.js?cb=85";
-import { navigate, syncRouteParams } from "../core/router.js?cb=85";
-import { ScoreMaskPrefs, StudentSession } from "../core/storage.js?cb=85";
-import { getDeviceKey, initPageTelemetry } from "../core/telemetry.js?cb=85";
+} from "../core/api.js?cb=87";
+import { h, ic, mount, renderSkeletons } from "../core/dom.js?cb=87";
+import { ENV, pageUrl } from "../core/env.js?cb=87";
+import { syncRouteParams } from "../core/router.js?cb=87";
+import { ScoreMaskPrefs, StudentSession } from "../core/storage.js?cb=87";
+import { getDeviceKey, initPageTelemetry } from "../core/telemetry.js?cb=87";
 
 const PERIOD_CHRONO = ENV.EXAM_PERIOD_ORDER || ["psasi", "psts", "psat", "asts", "asas"];
 const PERIOD_NEWEST_FIRST = [...PERIOD_CHRONO].reverse();
@@ -65,21 +63,6 @@ function fmtScore(val) {
 function fmtAvg(val) {
   if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
   return Number(val).toFixed(2);
-}
-
-function formatReqDate(iso) {
-  if (!iso) return "";
-  try {
-    return new Date(iso).toLocaleString("id-ID", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return "";
-  }
 }
 
 function scoreMeta(val) {
@@ -131,7 +114,6 @@ export async function mountNilaiView({ root, query, signal }) {
   let subjectFilter = "all";
   let subjectSort = "default";
   let maskAllOnScreen = false;
-  let busyOptIn = false;
 
   // State simulasi lokal (tidak mengubah database)
   let simTarget = readSavedTarget();
@@ -141,7 +123,6 @@ export async function mountNilaiView({ root, query, signal }) {
   let adminPreviewUserId = initialPreviewUid;
   let adminPreviewClassId = initialPreviewCid;
   let adminShowHidden = false;
-  let adminViewOptInPreview = false;
 
   const prof = StudentSession.get();
   const deviceKey = getDeviceKey();
@@ -290,227 +271,41 @@ export async function mountNilaiView({ root, query, signal }) {
   }
 
   // ==========================================================================
-  // OPT-IN GATE ("MAUU!") — TAMPIL SEBELUM ADMIN KLIK SELESAI
+  // GATE TAMU — BELUM PILIH AKUN SISWA DI BERANDA
   // ==========================================================================
-  async function submitDirectOptIn({ name, classSlug, className, uid }) {
-    if (busyOptIn) return;
-    busyOptIn = true;
-    renderPage();
-    try {
-      const res = await submitNilaiRequest({
-        deviceKey,
-        userId: uid || "",
-        name,
-        classSlug: classSlug || "",
-        className: className || "",
-      });
-      if (signal.aborted) return;
-      notify(
-        res && res.already_requested
-          ? "Permintaanmu sudah tercatat sebelumnya ✨"
-          : "Siap! Permintaan halaman nilai pribadimu sudah tercatat ✨"
-      );
-      busyOptIn = false;
-      await loadScores(true);
-    } catch (err) {
-      busyOptIn = false;
-      if (!signal.aborted) {
-        notify((err && err.message) || "Gagal mengirim permintaan. Coba lagi.", true);
-        renderPage();
-      }
-    }
-  }
-
-  async function openGuestNameModal() {
-    let classes = [];
-    try {
-      classes = await getActiveClasses();
-    } catch {
-      classes = [];
-    }
-
-    const curProf = StudentSession.get();
-    const nameInput = h("input", {
-      type: "text",
-      class: "input",
-      placeholder: "Tulis nama lengkap / panggilanmu...",
-      maxlength: "100",
-    });
-
-    const classSelect = h(
-      "select",
-      { class: "select" },
-      h("option", { value: "" }, "— Pilih Kelasmu —"),
-      classes.map((c) =>
-        h("option", { value: c.slug, selected: curProf && curProf.slug === c.slug }, c.name)
-      )
-    );
-
-    const handleSend = async () => {
-      const cleanName = String(nameInput.value || "").trim();
-      if (!cleanName) {
-        notify("Tulis namamu dulu supaya tercatat dengan benar.", true);
-        nameInput.focus();
-        return;
-      }
-      const selSlug = classSelect.value || "";
-      const selCls = classes.find((c) => c.slug === selSlug);
-      closeModal();
-      await submitDirectOptIn({
-        name: cleanName,
-        classSlug: selSlug,
-        className: selCls ? selCls.name : "",
-        uid: "",
-      });
-    };
-
-    nameInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        handleSend();
-      }
-    });
-
-    openModal({
-      title: "Isi Namamu Dulu",
-      content: h(
-        "div",
-        { style: { display: "grid", gap: "10px" } },
-        h(
-          "p",
-          { style: { fontSize: "0.84rem", color: "var(--ink-500)", lineHeight: "1.55" } },
-          "Supaya Nizam tahu siapa yang mau dibuatkan halaman nilai pribadi, isi nama & kelasmu di sini atau pilih akunmu di Beranda."
-        ),
-        nameInput,
-        classes.length ? classSelect : null
-      ),
-      actions: [
-        {
-          label: "Pilih Akun di Beranda",
-          variant: "btn-outline",
-          onClick: () => {
-            closeModal();
-            navigate("home", { akun: "1", next: pageUrl("nilai") });
-          },
-        },
-        {
-          label: "Kirim — Mauu!",
-          variant: "btn-gold",
-          icon: "fa-solid fa-hand-sparkles",
-          onClick: handleSend,
-        },
-      ],
-    });
-    setTimeout(() => nameInput.focus(), 60);
-  }
-
-  function handleMauClick() {
-    if (busyOptIn) return;
-    const curProf = StudentSession.get();
-    if (curProf && curProf.name) {
-      submitDirectOptIn({
-        name: curProf.name,
-        classSlug: curProf.slug || "",
-        className: curProf.className || "",
-        uid: curProf.user_id || curProf.userId || "",
-      });
-    } else {
-      openGuestNameModal();
-    }
-  }
-
-  function renderOptInView() {
+  function renderDisconnectedView() {
     document.title = "Nilai Pribadi • e-learniz";
-    const curProf = StudentSession.get();
-    const isAdmin = Boolean(payload && payload.is_admin);
-    const hasReq = Boolean(payload && payload.requested && payload.request);
-    const req = (payload && payload.request) || null;
-
-    const actionBlock =
-      hasReq && !adminViewOptInPreview
-        ? h(
-            "div",
-            { class: "nilai-optin-done" },
-            h(
-              "div",
-              { class: "nilai-optin-done-head" },
-              ic("fa-solid fa-check-double"),
-              h("strong", null, "Sip! Permintaanmu sudah masuk!")
-            ),
-            h(
-              "p",
-              null,
-              "Tercatat atas nama ",
-              h("strong", null, req.name || (curProf && curProf.name) || "Kamu"),
-              req.class_name ? ` (${req.class_name})` : "",
-              ". Tunggu ya — begitu selesai diproses admin, halaman nilai pribadimu otomatis langsung tampil di sini!"
-            ),
-            req.created_at
-              ? h("small", { class: "mono" }, `Tercatat: ${formatReqDate(req.created_at)}`)
-              : null
-          )
-        : h(
-            "div",
-            { class: "nilai-optin-cta" },
-            h(
-              "button",
-              {
-                type: "button",
-                class: "btn btn-lg btn-gold nilai-mau-btn",
-                disabled: busyOptIn,
-                onClick: handleMauClick,
-              },
-              ic(busyOptIn ? "fa-solid fa-spinner fa-spin" : "fa-solid fa-hand-sparkles"),
-              busyOptIn ? "Mengirim..." : "Mauu!"
-            ),
-            curProf && curProf.name
-              ? h(
-                  "div",
-                  { class: "nilai-optin-who" },
-                  ic("fa-solid fa-id-badge"),
-                  h(
-                    "span",
-                    null,
-                    "Akan tercatat sebagai ",
-                    h("strong", null, curProf.name),
-                    curProf.className ? ` • ${curProf.className}` : ""
-                  )
-                )
-              : h(
-                  "div",
-                  { class: "nilai-optin-who" },
-                  ic("fa-solid fa-circle-info"),
-                  h("span", null, "Belum memilih akun? Kamu tetap bisa isi nama saat pencet tombol.")
-                )
-          );
-
+    const nextBack = pageUrl("nilai");
     mount(
       wrapEl,
       h(
         "div",
-        { class: "nilai-optin-wrap" },
-        isAdmin ? buildAdminBar() : null,
+        { class: "nilai-wrap" },
+        buildAdminBar(),
         h(
           "section",
-          { class: "nilai-optin-card" },
-          h("div", { class: "nilai-optin-ico" }, ic("fa-solid fa-chart-line")),
-          h("span", { class: "eyebrow" }, ic("fa-solid fa-sparkles"), "Halaman Nilai Pribadi"),
-          h("h1", { class: "nilai-optin-title" }, "Mau dibikinin halaman nilai buat kamu sendiri?"),
+          { class: "nilai-connect-card" },
+          h("div", { class: "nilai-connect-ico" }, ic("fa-solid fa-user-lock")),
+          h("span", { class: "eyebrow" }, "Khusus Nilai Pribadi"),
+          h("h1", { class: "nilai-connect-title" }, "Hubungkan Akun Siswamu"),
           h(
             "p",
-            { class: "nilai-optin-desc" },
-            "Yang ada daftar nilai pribadi, analisis nilai, dan perkembangan nilai di setiap ulangan? Pencet ",
-            h("strong", null, "Mauu"),
-            " di bawah, nanti bakal dibuatin."
+            { class: "nilai-connect-desc" },
+            "Pilih kelas dan namamu di Beranda terlebih dahulu agar daftar nilai pribadimu, analisis nilai, dan perkembangan tiap ulangan langsung terbuka di sini."
           ),
           h(
             "div",
-            { class: "nilai-optin-chips" },
-            h("span", { class: "nilai-optin-chip" }, ic("fa-solid fa-list-check"), "Daftar Nilai Pribadi"),
-            h("span", { class: "nilai-optin-chip" }, ic("fa-solid fa-magnifying-glass-chart"), "Analisis Nilai"),
-            h("span", { class: "nilai-optin-chip" }, ic("fa-solid fa-arrow-trend-up"), "Perkembangan Tiap Ulangan")
-          ),
-          actionBlock
+            { class: "nilai-connect-cta" },
+            h(
+              "a",
+              {
+                class: "btn btn-lg btn-gold",
+                href: pageUrl("index", { akun: "1", next: nextBack }),
+              },
+              ic("fa-solid fa-right-to-bracket"),
+              "Pilih Kelas & Nama di Beranda"
+            )
+          )
         )
       )
     );
@@ -535,7 +330,7 @@ export async function mountNilaiView({ root, query, signal }) {
               h("strong", null, stu.display_name),
               stu.class_name ? ` (${stu.class_name})` : ""
             )
-          : h("span", null, "Super Admin • Siswa baru bisa melihat nilai pribadinya setelah ditandai Selesai di tab Request Nilai")
+          : h("span", null, "Kontrol Super Admin • Halaman ini 100% hanya menampilkan nilai pribadi masing-masing siswa")
       ),
       h(
         "div",
@@ -549,7 +344,6 @@ export async function mountNilaiView({ root, query, signal }) {
                 onClick: () => {
                   adminPreviewUserId = null;
                   adminPreviewClassId = null;
-                  adminViewOptInPreview = false;
                   syncUrl();
                   loadScores(true);
                 },
@@ -559,56 +353,31 @@ export async function mountNilaiView({ root, query, signal }) {
             )
           : null,
         h(
-          "a",
-          { class: "btn btn-sm btn-gold", href: pageUrl("admin", { tab: "nilai_req" }) },
-          ic("fa-solid fa-hand-sparkles"),
-          "Daftar Request"
+          "button",
+          { type: "button", class: "btn btn-sm btn-outline", onClick: () => openAdminPreviewModal() },
+          ic("fa-solid fa-user-check"),
+          "Preview Siswa"
+        ),
+        h(
+          "button",
+          { type: "button", class: "btn btn-sm btn-outline", onClick: () => openAdminHiddenModal() },
+          ic("fa-solid fa-eye-slash"),
+          "Atur Mapel"
         ),
         h(
           "button",
           {
             type: "button",
-            class: `btn btn-sm ${adminViewOptInPreview ? "btn-primary" : "btn-outline"}`,
+            class: `btn btn-sm ${adminShowHidden ? "btn-primary" : "btn-subtle"}`,
+            title: "Tampilkan nilai mapel yang sedang disembunyikan dari siswa",
             onClick: () => {
-              adminViewOptInPreview = !adminViewOptInPreview;
-              renderPage();
+              adminShowHidden = !adminShowHidden;
+              loadScores(true);
             },
           },
-          ic(adminViewOptInPreview ? "fa-solid fa-chart-line" : "fa-solid fa-eye"),
-          adminViewOptInPreview ? "Lihat Nilai Saya" : "Preview Tombol Mauu"
-        ),
-        !adminViewOptInPreview
-          ? h(
-              "button",
-              { type: "button", class: "btn btn-sm btn-outline", onClick: () => openAdminPreviewModal() },
-              ic("fa-solid fa-user-check"),
-              "Preview Siswa"
-            )
-          : null,
-        !adminViewOptInPreview
-          ? h(
-              "button",
-              { type: "button", class: "btn btn-sm btn-outline", onClick: () => openAdminHiddenModal() },
-              ic("fa-solid fa-eye-slash"),
-              "Atur Mapel"
-            )
-          : null,
-        !adminViewOptInPreview
-          ? h(
-              "button",
-              {
-                type: "button",
-                class: `btn btn-sm ${adminShowHidden ? "btn-primary" : "btn-subtle"}`,
-                title: "Tampilkan nilai mapel yang sedang disembunyikan dari siswa",
-                onClick: () => {
-                  adminShowHidden = !adminShowHidden;
-                  loadScores(true);
-                },
-              },
-              ic(adminShowHidden ? "fa-solid fa-eye" : "fa-solid fa-lock"),
-              adminShowHidden ? "Mapel Terkunci: Terbuka" : "Mapel Terkunci"
-            )
-          : null
+          ic(adminShowHidden ? "fa-solid fa-eye" : "fa-solid fa-lock"),
+          adminShowHidden ? "Mapel Terkunci: Terbuka" : "Mapel Terkunci"
+        )
       )
     );
   }
@@ -620,8 +389,9 @@ export async function mountNilaiView({ root, query, signal }) {
     const meta = ENV.EXAMS[activePeriod] || { code: activePeriod.toUpperCase(), title: "Ujian Sekolah", term: "" };
     const initial = (stu.display_name || "S").trim().charAt(0).toUpperCase();
     const avg = po.average;
-    const statusBadge =
-      avg === null
+    const statusBadge = maskAllOnScreen
+      ? h("span", { class: "nilai-hero-pill is-muted" }, ic("fa-solid fa-eye-slash"), "Mode Sensor Aktif")
+      : avg === null
         ? h("span", { class: "nilai-hero-pill is-muted" }, "Belum Ada Nilai")
         : avg >= ENV.KKM
           ? h("span", { class: "nilai-hero-pill is-ok" }, ic("fa-solid fa-circle-check"), `Tuntas KKM ≥ ${ENV.KKM}`)
@@ -798,42 +568,58 @@ export async function mountNilaiView({ root, query, signal }) {
         { class: "nilai-kpi-card" },
         h("div", { class: "nilai-kpi-lbl" }, "Rata-Rata Pribadi"),
         h("div", { class: "nilai-kpi-val" }, maskAllOnScreen ? "••.••" : fmtAvg(po.average)),
-        deltaAvg !== null
-          ? h(
-              "div",
-              { class: `nilai-kpi-sub ${deltaAvg > 0 ? "is-up" : deltaAvg < 0 ? "is-down" : ""}` },
-              `${deltaAvg > 0 ? "▲ +" : deltaAvg < 0 ? "▼ " : "= "}${deltaAvg.toFixed(2)} vs ${ENV.EXAMS[prevPeriod.id].code}`
-            )
-          : h("div", { class: "nilai-kpi-sub" }, meta.term || "Periode aktif")
+        maskAllOnScreen
+          ? h("div", { class: "nilai-kpi-sub" }, "Mode sensor aktif")
+          : deltaAvg !== null
+            ? h(
+                "div",
+                { class: `nilai-kpi-sub ${deltaAvg > 0 ? "is-up" : deltaAvg < 0 ? "is-down" : ""}` },
+                `${deltaAvg > 0 ? "▲ +" : deltaAvg < 0 ? "▼ " : "= "}${deltaAvg.toFixed(2)} vs ${ENV.EXAMS[prevPeriod.id].code}`
+              )
+            : h("div", { class: "nilai-kpi-sub" }, meta.term || "Periode aktif")
       ),
       h(
         "div",
         { class: "nilai-kpi-card" },
         h("div", { class: "nilai-kpi-lbl" }, `Tuntas KKM (≥ ${ENV.KKM})`),
-        h("div", { class: "nilai-kpi-val" }, po.filled_count > 0 ? `${po.pass_count}/${po.filled_count}` : "—"),
         h(
           "div",
-          { class: `nilai-kpi-sub ${po.remedial_count > 0 ? "is-down" : po.filled_count > 0 ? "is-up" : ""}` },
-          po.filled_count === 0
-            ? "Menunggu nilai masuk"
-            : po.remedial_count === 0
-              ? "Semua mapel tuntas"
-              : `${po.remedial_count} mapel perlu perbaikan`
-        )
+          { class: "nilai-kpi-val" },
+          maskAllOnScreen ? "••/••" : po.filled_count > 0 ? `${po.pass_count}/${po.filled_count}` : "—"
+        ),
+        maskAllOnScreen
+          ? h("div", { class: "nilai-kpi-sub" }, "Disensor")
+          : h(
+              "div",
+              { class: `nilai-kpi-sub ${po.remedial_count > 0 ? "is-down" : po.filled_count > 0 ? "is-up" : ""}` },
+              po.filled_count === 0
+                ? "Menunggu nilai masuk"
+                : po.remedial_count === 0
+                  ? "Semua mapel tuntas"
+                  : `${po.remedial_count} mapel perlu perbaikan`
+            )
       ),
       h(
         "div",
         { class: "nilai-kpi-card" },
         h("div", { class: "nilai-kpi-lbl" }, "Mapel Tertinggi"),
         h("div", { class: "nilai-kpi-val is-sm" }, po.highest ? (maskAllOnScreen ? "••" : fmtScore(po.highest.score)) : "—"),
-        h("div", { class: "nilai-kpi-sub", title: highestTxt }, po.highest ? subjectLabel(activePeriod, po.highest.key) : "Belum ada data")
+        h(
+          "div",
+          { class: "nilai-kpi-sub", title: maskAllOnScreen ? "Disensor" : highestTxt },
+          maskAllOnScreen ? "Disensor" : po.highest ? subjectLabel(activePeriod, po.highest.key) : "Belum ada data"
+        )
       ),
       h(
         "div",
         { class: "nilai-kpi-card" },
-        h("div", { class: "nilai-kpi-lbl" }, po.remedial_count > 0 ? "Prioritas Perbaikan" : "Mapel Terendah"),
+        h("div", { class: "nilai-kpi-lbl" }, !maskAllOnScreen && po.remedial_count > 0 ? "Prioritas Perbaikan" : "Mapel Terendah"),
         h("div", { class: "nilai-kpi-val is-sm" }, po.lowest ? (maskAllOnScreen ? "••" : fmtScore(po.lowest.score)) : "—"),
-        h("div", { class: "nilai-kpi-sub", title: lowestTxt }, po.lowest ? subjectLabel(activePeriod, po.lowest.key) : "Belum ada data")
+        h(
+          "div",
+          { class: "nilai-kpi-sub", title: maskAllOnScreen ? "Disensor" : lowestTxt },
+          maskAllOnScreen ? "Disensor" : po.lowest ? subjectLabel(activePeriod, po.lowest.key) : "Belum ada data"
+        )
       )
     );
 
@@ -845,8 +631,8 @@ export async function mountNilaiView({ root, query, signal }) {
         { class: "nilai-filter-pills" },
         [
           { key: "all", label: `Semua (${rows.length})` },
-          { key: "pass", label: `Tuntas (${po.pass_count})` },
-          { key: "remedial", label: `Di Bawah KKM (${po.remedial_count})` },
+          { key: "pass", label: maskAllOnScreen ? "Tuntas" : `Tuntas (${po.pass_count})` },
+          { key: "remedial", label: maskAllOnScreen ? "Di Bawah KKM" : `Di Bawah KKM (${po.remedial_count})` },
         ].map((f) =>
           h(
             "button",
@@ -951,10 +737,12 @@ export async function mountNilaiView({ root, query, signal }) {
                     sorted.map((r, pos) => {
                       const sm = scoreMeta(r.val);
                       const pct = r.val !== null ? Math.max(0, Math.min(100, r.val)) : 0;
-                      const isRem = r.val !== null && r.val < ENV.KKM;
+                      const isMaskedRow = Boolean(r.masked && r.val !== null);
+                      const isRem = !isMaskedRow && r.val !== null && r.val < ENV.KKM;
+                      const visualCls = isMaskedRow ? "is-masked" : sm.barCls;
                       return h(
                         "tr",
-                        { class: isRem ? "is-remedial" : "" },
+                        { class: isMaskedRow ? "is-masked" : isRem ? "is-remedial" : "" },
                         h("td", { class: "col-no mono" }, String(pos + 1).padStart(2, "0")),
                         h(
                           "td",
@@ -973,12 +761,14 @@ export async function mountNilaiView({ root, query, signal }) {
                           { class: "col-bar" },
                           h(
                             "div",
-                            { class: "nilai-tbl-meter", title: `KKM ${ENV.KKM}` },
+                            { class: "nilai-tbl-meter", title: isMaskedRow ? "Disensor" : `KKM ${ENV.KKM}` },
                             h("div", {
-                              class: `nilai-meter-fill ${sm.barCls}`,
-                              style: { width: r.masked ? "0%" : `${pct}%` },
+                              class: `nilai-meter-fill ${visualCls}`,
+                              style: { width: isMaskedRow ? "0%" : `${pct}%` },
                             }),
-                            h("span", { class: "nilai-kkm-tick", style: { left: `${ENV.KKM}%` } })
+                            isMaskedRow
+                              ? null
+                              : h("span", { class: "nilai-kkm-tick", style: { left: `${ENV.KKM}%` } })
                           )
                         ),
                         h(
@@ -986,9 +776,9 @@ export async function mountNilaiView({ root, query, signal }) {
                           { class: "col-status" },
                           h(
                             "span",
-                            { class: `nilai-status-pill ${sm.barCls}` },
+                            { class: `nilai-status-pill ${visualCls}` },
                             h("span", { class: "nilai-status-dot" }),
-                            r.masked && r.val !== null ? "Disensor" : sm.label
+                            isMaskedRow ? "Disensor" : sm.label
                           )
                         ),
                         h(
@@ -999,8 +789,8 @@ export async function mountNilaiView({ root, query, signal }) {
                             { class: "nilai-tbl-score-wrap" },
                             h(
                               "span",
-                              { class: `nilai-tbl-score mono ${sm.barCls}` },
-                              r.masked && r.val !== null ? "••" : fmtScore(r.val)
+                              { class: `nilai-tbl-score mono ${visualCls}` },
+                              isMaskedRow ? "••" : fmtScore(r.val)
                             ),
                             r.val !== null
                               ? h(
@@ -1041,20 +831,26 @@ export async function mountNilaiView({ root, query, signal }) {
                           "div",
                           { class: "nilai-tbl-foot-left" },
                           h("strong", null, `Rata-Rata ${meta.code}`),
-                          h("span", { class: "nilai-tbl-foot-meta" }, `${po.pass_count}/${po.filled_count} tuntas KKM`)
+                          h(
+                            "span",
+                            { class: "nilai-tbl-foot-meta" },
+                            maskAllOnScreen ? "Mode sensor aktif" : `${po.pass_count}/${po.filled_count} tuntas KKM`
+                          )
                         )
                       ),
                       h("td", { class: "col-bar" }),
                       h(
                         "td",
                         { class: "col-status" },
-                        deltaAvg !== null
-                          ? h(
-                              "span",
-                              { class: `nilai-delta mono ${deltaAvg > 0 ? "is-up" : deltaAvg < 0 ? "is-down" : "is-flat"}` },
-                              `${deltaAvg > 0 ? "▲ +" : deltaAvg < 0 ? "▼ " : "= "}${deltaAvg.toFixed(2)}`
-                            )
-                          : null
+                        maskAllOnScreen
+                          ? h("span", { class: "nilai-delta mono is-flat" }, "••")
+                          : deltaAvg !== null
+                            ? h(
+                                "span",
+                                { class: `nilai-delta mono ${deltaAvg > 0 ? "is-up" : deltaAvg < 0 ? "is-down" : "is-flat"}` },
+                                `${deltaAvg > 0 ? "▲ +" : deltaAvg < 0 ? "▼ " : "= "}${deltaAvg.toFixed(2)}`
+                              )
+                            : null
                       ),
                       h(
                         "td",
@@ -1266,13 +1062,15 @@ export async function mountNilaiView({ root, query, signal }) {
           h("h2", null, ic("fa-solid fa-chart-line"), "Tren Rata-Rata Pribadi"),
           h("p", null, "Perkembangan nilai rata-ratamu dari periode terlama hingga terbaru (PSAS → PSTS → PSAT → ASTS → ASAS).")
         ),
-        overallDelta !== null
-          ? h(
-              "span",
-              { class: `badge ${overallDelta > 0 ? "badge-ok" : overallDelta < 0 ? "badge-err" : "badge-gold"} mono` },
-              `${overallDelta > 0 ? "▲ +" : overallDelta < 0 ? "▼ " : "= "}${overallDelta.toFixed(2)} (${firstPt.code} → ${lastPt.code})`
-            )
-          : h("span", { class: "badge badge-navy" }, "1 Periode Tersedia")
+        maskAllOnScreen
+          ? h("span", { class: "badge badge-navy" }, "Disensor")
+          : overallDelta !== null
+            ? h(
+                "span",
+                { class: `badge ${overallDelta > 0 ? "badge-ok" : overallDelta < 0 ? "badge-err" : "badge-gold"} mono` },
+                `${overallDelta > 0 ? "▲ +" : overallDelta < 0 ? "▼ " : "= "}${overallDelta.toFixed(2)} (${firstPt.code} → ${lastPt.code})`
+              )
+            : h("span", { class: "badge badge-navy" }, "1 Periode Tersedia")
       ),
       buildTrendChartSvg(points),
       h(
@@ -1287,7 +1085,7 @@ export async function mountNilaiView({ root, query, signal }) {
             }
           }
           const diff = pt.avg !== null && prevAvg !== null ? Number((pt.avg - prevAvg).toFixed(2)) : null;
-          const isBest = bestPt && bestPt.id === pt.id && activePts.length >= 2;
+          const isBest = !maskAllOnScreen && bestPt && bestPt.id === pt.id && activePts.length >= 2;
           return h(
             "button",
             {
@@ -1309,12 +1107,14 @@ export async function mountNilaiView({ root, query, signal }) {
             h("div", { class: "nilai-mini-val mono" }, pt.avg !== null ? (maskAllOnScreen ? "••.••" : pt.avg.toFixed(2)) : "—"),
             h(
               "div",
-              { class: `nilai-mini-sub ${diff > 0 ? "is-up" : diff < 0 ? "is-down" : ""}` },
+              { class: `nilai-mini-sub ${!maskAllOnScreen && diff > 0 ? "is-up" : !maskAllOnScreen && diff < 0 ? "is-down" : ""}` },
               pt.avg === null
                 ? "Belum ada data"
-                : diff !== null
-                  ? `${diff > 0 ? "▲ +" : diff < 0 ? "▼ " : "= "}${diff.toFixed(2)}`
-                  : `${pt.filled} mapel`
+                : maskAllOnScreen
+                  ? "Disensor"
+                  : diff !== null
+                    ? `${diff > 0 ? "▲ +" : diff < 0 ? "▼ " : "= "}${diff.toFixed(2)}`
+                    : `${pt.filled} mapel`
             )
           );
         })
@@ -1340,12 +1140,16 @@ export async function mountNilaiView({ root, query, signal }) {
 
       let trendCell = h("span", { class: "nilai-delta is-flat mono" }, "—");
       if (present.length >= 2) {
-        const d = Number((present[present.length - 1].val - present[present.length - 2].val).toFixed(1));
-        trendCell = h(
-          "span",
-          { class: `nilai-delta mono ${d > 0 ? "is-up" : d < 0 ? "is-down" : "is-flat"}` },
-          d > 0 ? `▲ +${fmtScore(d)}` : d < 0 ? `▼ ${fmtScore(d)}` : "= 0"
-        );
+        if (maskAllOnScreen) {
+          trendCell = h("span", { class: "nilai-delta mono is-flat" }, "••");
+        } else {
+          const d = Number((present[present.length - 1].val - present[present.length - 2].val).toFixed(1));
+          trendCell = h(
+            "span",
+            { class: `nilai-delta mono ${d > 0 ? "is-up" : d < 0 ? "is-down" : "is-flat"}` },
+            d > 0 ? `▲ +${fmtScore(d)}` : d < 0 ? `▼ ${fmtScore(d)}` : "= 0"
+          );
+        }
       }
 
       return h(
@@ -1359,11 +1163,12 @@ export async function mountNilaiView({ root, query, signal }) {
         ),
         PERIOD_CHRONO.map((pid) => {
           const v = vals[pid];
-          const cls = v === null ? "is-empty" : v >= 90 ? "is-ok" : v >= ENV.KKM ? "is-pass" : "is-err";
+          const isM = v !== null && maskAllOnScreen;
+          const cls = isM ? "is-masked" : v === null ? "is-empty" : v >= 90 ? "is-ok" : v >= ENV.KKM ? "is-pass" : "is-err";
           return h(
             "td",
             { style: { textAlign: "right" }, class: `mono nilai-cmp-cell ${cls}` },
-            v !== null && maskAllOnScreen ? "••" : fmtScore(v)
+            isM ? "••" : fmtScore(v)
           );
         }),
         h("td", { style: { textAlign: "right" } }, trendCell)
@@ -1846,7 +1651,6 @@ export async function mountNilaiView({ root, query, signal }) {
               onClick: () => {
                 adminPreviewUserId = String(s.user_id);
                 adminPreviewClassId = Number(selClassId);
-                adminViewOptInPreview = false;
                 syncUrl();
                 closeModal();
                 loadScores(true);
@@ -2037,15 +1841,8 @@ export async function mountNilaiView({ root, query, signal }) {
 
     if (!payload) return;
 
-    // Belum ditandai Selesai oleh admin (atau Super Admin sedang cek tampilan tombol Mauu)
-    if ((!payload.approved && !payload.is_admin) || (payload.is_admin && adminViewOptInPreview)) {
-      renderOptInView();
-      return;
-    }
-
-    // Super Admin belum memilih akun siswa & tidak sedang preview siswa lain
-    if (!payload.connected && payload.is_admin) {
-      renderOptInView();
+    if (!payload.connected) {
+      renderDisconnectedView();
       return;
     }
 
