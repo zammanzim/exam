@@ -3,18 +3,18 @@
 // 100% pure nilai sendiri (tanpa peringkat, tanpa nilai kelas, tanpa dokumen kelas)
 // ==========================================================================
 
-import { closeModal, notify, openModal } from "../components/dialog.js?cb=87";
-import { promptIdentityOnce, renderAppShell } from "../components/navbar.js?cb=87";
+import { closeModal, notify, openModal } from "../components/dialog.js?cb=88";
+import { promptIdentityOnce, renderAppShell } from "../components/navbar.js?cb=88";
 import {
   getMyScores,
   listAdminScoreStudents,
   runAdminMutation,
-} from "../core/api.js?cb=87";
-import { h, ic, mount, renderSkeletons } from "../core/dom.js?cb=87";
-import { ENV, pageUrl } from "../core/env.js?cb=87";
-import { syncRouteParams } from "../core/router.js?cb=87";
-import { ScoreMaskPrefs, StudentSession } from "../core/storage.js?cb=87";
-import { getDeviceKey, initPageTelemetry } from "../core/telemetry.js?cb=87";
+} from "../core/api.js?cb=88";
+import { h, ic, mount, renderSkeletons } from "../core/dom.js?cb=88";
+import { ENV, pageUrl } from "../core/env.js?cb=88";
+import { syncRouteParams } from "../core/router.js?cb=88";
+import { ScoreMaskPrefs, StudentSession } from "../core/storage.js?cb=88";
+import { getDeviceKey, initPageTelemetry } from "../core/telemetry.js?cb=88";
 
 const PERIOD_CHRONO = ENV.EXAM_PERIOD_ORDER || ["psasi", "psts", "psat", "asts", "asas"];
 const PERIOD_NEWEST_FIRST = [...PERIOD_CHRONO].reverse();
@@ -352,6 +352,12 @@ export async function mountNilaiView({ root, query, signal }) {
               "Kembali ke Nilai Saya"
             )
           : null,
+        h(
+          "a",
+          { class: "btn btn-sm btn-primary", href: pageUrl("analisis") },
+          ic("fa-solid fa-chart-pie"),
+          "Analisis Siswa"
+        ),
         h(
           "button",
           { type: "button", class: "btn btn-sm btn-outline", onClick: () => openAdminPreviewModal() },

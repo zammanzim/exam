@@ -2,9 +2,9 @@
 // VIEW: QUIZ ARENA — Hub Mapel, 6 Mode Belajar & Simulasi Ujian (SPA)
 // ==========================================================================
 
-import { notify } from "../components/dialog.js?cb=87";
-import { promptIdentityOnce, renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=87";
-import { getClassBundle, getSubjectQuestions, recordQuizAttempt } from "../core/api.js?cb=87";
+import { notify } from "../components/dialog.js?cb=88";
+import { promptIdentityOnce, renderAppShell, requireLoginForQuiz } from "../components/navbar.js?cb=88";
+import { getClassBundle, getSubjectQuestions, recordQuizAttempt } from "../core/api.js?cb=88";
 import {
   formatMs,
   h,
@@ -17,10 +17,10 @@ import {
   rotateExamDays,
   slugNorm,
   typesetMath,
-} from "../core/dom.js?cb=87";
-import { ENV, pageUrl } from "../core/env.js?cb=87";
-import { syncRouteParams } from "../core/router.js?cb=87";
-import { QuizVault, StudentSession, StudyVault } from "../core/storage.js?cb=87";
+} from "../core/dom.js?cb=88";
+import { ENV, pageUrl } from "../core/env.js?cb=88";
+import { syncRouteParams } from "../core/router.js?cb=88";
+import { QuizVault, StudentSession, StudyVault } from "../core/storage.js?cb=88";
 import {
   getDeviceKey,
   initPageTelemetry,
@@ -28,7 +28,7 @@ import {
   logQuizStart,
   logQuizStep,
   logStudyModeStart,
-} from "../core/telemetry.js?cb=87";
+} from "../core/telemetry.js?cb=88";
 import {
   buildStarButton,
   mountExamBlitz,
@@ -36,7 +36,7 @@ import {
   mountExamFlashcard,
   mountExamRecall,
   mountExamSpeedMatch,
-} from "./study-modes.js?cb=87";
+} from "./study-modes.js?cb=88";
 
 const VALID_MODES = new Set([
   "quiz",

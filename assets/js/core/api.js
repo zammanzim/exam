@@ -3,9 +3,9 @@
 // ==========================================================================
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { slugNorm } from "./dom.js?cb=87";
-import { ENV } from "./env.js?cb=87";
-import { AdminVault, PageCache } from "./storage.js?cb=87";
+import { slugNorm } from "./dom.js?cb=88";
+import { ENV } from "./env.js?cb=88";
+import { AdminVault, PageCache } from "./storage.js?cb=88";
 
 export const supa = createClient(ENV.SUPABASE_URL, ENV.SUPABASE_ANON_KEY, {
   auth: {
@@ -179,6 +179,45 @@ export async function listAdminScoreStudents(classId) {
   return data || { class_id: Number(classId), students: [], hidden_by_test: {} };
 }
 
+export async function getAdminScoreAnalytics({ force = false, onFresh = null } = {}) {
+  const token = AdminVault.getToken();
+  if (!token) {
+    const err = new Error("Akses khusus Super Admin. Silakan masuk sebagai Super Admin di Beranda.");
+    err.code = "42501";
+    throw err;
+  }
+
+  const cacheKey = "analytics:all";
+  const fetchRemote = async () => {
+    const { data, error } = await supa.rpc("exam_admin_analytics_all", {
+      p_admin_token: token,
+    });
+    if (error) {
+      if (error.code === "42501" || String(error.message || "").includes("Akses ditolak")) {
+        AdminVault.clear();
+        const authErr = new Error("Sesi Super Admin tidak valid atau kedaluwarsa. Silakan masuk ulang di Beranda.");
+        authErr.code = "42501";
+        throw authErr;
+      }
+      throw error;
+    }
+    return PageCache.write(cacheKey, data || {});
+  };
+
+  if (!force) {
+    const cached = PageCache.read(cacheKey, 60 * 1000);
+    if (cached) {
+      if (!cached.fresh) {
+        fetchRemote()
+          .then((fresh) => onFresh && onFresh(fresh))
+          .catch(() => {});
+      }
+      return cached.payload;
+    }
+  }
+  return fetchRemote();
+}
+
 // ---------- AUTENTIKASI AKUN SUPER ADMIN & MUTASI STUDIO ADMIN ----------
 export async function loginSuperAdminAccount(userId, password) {
   const cleanPw = String(password || "").trim();
@@ -238,6 +277,8 @@ export async function logoutAdminSession() {
   const token = AdminVault.getToken();
   AdminVault.clear();
   PageCache.bust("scores:");
+  PageCache.bust("myscores:");
+  PageCache.bust("analytics:");
   if (!token) return;
   try {
     await supa.rpc("exam_admin_auth", { p_action: "logout", p_token: token });
@@ -279,6 +320,7 @@ export async function runAdminMutation(op, payload = {}) {
   }
   PageCache.bust("bundle:");
   PageCache.bust("myscores:");
+  PageCache.bust("analytics:");
   PageCache.bust("classes:");
   return data;
 }

@@ -3,12 +3,12 @@
 // Zero DOM Layout Reads & Zero Paint inside rAF Hold-Scrub Loop!
 // ==========================================================================
 
-import { logoutAdminSession } from "../core/api.js?cb=87";
-import { h, ic, mount } from "../core/dom.js?cb=87";
-import { ENV, pageUrl } from "../core/env.js?cb=87";
-import { navigate, navigateUrl } from "../core/router.js?cb=87";
-import { PageCache, StudentSession } from "../core/storage.js?cb=87";
-import { closeModal, notify, openModal } from "./dialog.js?cb=87";
+import { logoutAdminSession } from "../core/api.js?cb=88";
+import { h, ic, mount } from "../core/dom.js?cb=88";
+import { ENV, pageUrl } from "../core/env.js?cb=88";
+import { navigate, navigateUrl } from "../core/router.js?cb=88";
+import { PageCache, StudentSession } from "../core/storage.js?cb=88";
+import { closeModal, notify, openModal } from "./dialog.js?cb=88";
 
 let currentShellOpts = {
   activePage: "home",
@@ -585,13 +585,22 @@ function navLinksFor(slug) {
     { key: "nilai", label: "Nilai Saya", short: "Nilai", icon: "fa-solid fa-chart-line", href: pageUrl("nilai") },
   ];
   if (showAdminTab) {
-    items.push({
-      key: "admin",
-      label: "Admin",
-      short: "Admin",
-      icon: "fa-solid fa-sliders",
-      href: pageUrl("admin"),
-    });
+    items.push(
+      {
+        key: "analisis",
+        label: "Analisis",
+        short: "Analisis",
+        icon: "fa-solid fa-chart-pie",
+        href: pageUrl("analisis"),
+      },
+      {
+        key: "admin",
+        label: "Admin",
+        short: "Admin",
+        icon: "fa-solid fa-sliders",
+        href: pageUrl("admin"),
+      }
+    );
   }
   return items;
 }
@@ -767,19 +776,34 @@ function paintHeader() {
         hasProfile ? "Kartu Peserta / Ganti Akun" : "Pilih Kelas & Akun"
       ),
       isSuper
-        ? h(
-            "a",
-            {
-              class: "drop-item",
-              href: pageUrl("admin"),
-              onClick: () => {
-                dropdownOpen = false;
-                syncDropdownDOM();
+        ? [
+            h(
+              "a",
+              {
+                class: "drop-item",
+                href: pageUrl("analisis"),
+                onClick: () => {
+                  dropdownOpen = false;
+                  syncDropdownDOM();
+                },
               },
-            },
-            ic("fa-solid fa-sliders"),
-            "Buka Studio Admin"
-          )
+              ic("fa-solid fa-chart-pie"),
+              "Analisis Nilai Siswa"
+            ),
+            h(
+              "a",
+              {
+                class: "drop-item",
+                href: pageUrl("admin"),
+                onClick: () => {
+                  dropdownOpen = false;
+                  syncDropdownDOM();
+                },
+              },
+              ic("fa-solid fa-sliders"),
+              "Buka Studio Admin"
+            ),
+          ]
         : null,
       hasProfile
         ? [
@@ -849,6 +873,7 @@ function paintFooter() {
       h("a", { href: pageUrl("kisi", clsParam) }, "Kisi-Kisi"),
       h("a", { href: pageUrl("quiz", clsParam) }, "Latihan Soal"),
       h("a", { href: pageUrl("nilai") }, "Nilai Saya"),
+      StudentSession.isSuperAdmin() ? h("a", { href: pageUrl("analisis") }, "Analisis Siswa") : null,
       StudentSession.isSuperAdmin() ? h("a", { href: pageUrl("admin") }, "Studio Admin") : null
     )
   );

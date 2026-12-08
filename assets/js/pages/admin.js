@@ -2,18 +2,18 @@
 // VIEW: STUDIO ADMIN — Otomatis Terbuka untuk Akun Super Admin (Tanpa PIN Gate!)
 // ==========================================================================
 
-import { renderAppShell } from "../components/navbar.js?cb=87";
-import { getActiveClasses, getClassBundle } from "../core/api.js?cb=87";
-import { h, ic, mount, renderSkeletons } from "../core/dom.js?cb=87";
-import { ENV, pageUrl } from "../core/env.js?cb=87";
-import { StudentSession } from "../core/storage.js?cb=87";
+import { renderAppShell } from "../components/navbar.js?cb=88";
+import { getActiveClasses, getClassBundle } from "../core/api.js?cb=88";
+import { h, ic, mount, renderSkeletons } from "../core/dom.js?cb=88";
+import { ENV, pageUrl } from "../core/env.js?cb=88";
+import { StudentSession } from "../core/storage.js?cb=88";
 import {
   mountGuruPanel,
   mountJadwalPanel,
   mountKisiPanel,
   mountMonitorPanel,
   mountSoalPanel,
-} from "./admin-panels.js?cb=87";
+} from "./admin-panels.js?cb=88";
 
 export async function mountAdminView({ root, query, signal }) {
   let stopMonitor = null;
@@ -164,7 +164,13 @@ export async function mountAdminView({ root, query, signal }) {
           "div",
           { style: { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" } },
           h("span", { class: "badge badge-gold" }, ic("fa-solid fa-crown"), `Super Admin: ${(prof && prof.name) || "Nizam"}`),
-          h("span", { class: "badge badge-navy" }, ic("fa-solid fa-cloud"), ENV.R2_ENABLED ? "Cloudflare R2 Aktif" : "R2 Nonaktif")
+          h("span", { class: "badge badge-navy" }, ic("fa-solid fa-cloud"), ENV.R2_ENABLED ? "Cloudflare R2 Aktif" : "R2 Nonaktif"),
+          h(
+            "a",
+            { class: "btn btn-sm btn-outline", href: pageUrl("analisis") },
+            ic("fa-solid fa-chart-pie"),
+            "Analisis Nilai Siswa"
+          )
         ),
         classSelect
       ),

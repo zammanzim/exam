@@ -3,14 +3,14 @@
 // Aman di-refresh (F5) di mana pun (GitHub Pages, Cloudflare, maupun Live Server) tanpa 404!
 // ==========================================================================
 
-const VALID_PAGES = new Set(["home", "kisi", "quiz", "nilai", "admin"]);
+const VALID_PAGES = new Set(["home", "kisi", "quiz", "nilai", "analisis", "admin"]);
 
 export const IS_HASH_ROUTER = true;
 
 function cleanBasePath() {
   if (location.protocol === "file:") return location.pathname;
   let p = location.pathname.replace(/index\.html$/i, "");
-  p = p.replace(/\/(kisi|quiz|nilai|admin)(\.html)?\/?$/i, "/");
+  p = p.replace(/\/(kisi|quiz|nilai|analisis|admin)(\.html)?\/?$/i, "/");
   return p || "/";
 }
 
